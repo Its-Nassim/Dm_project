@@ -1,0 +1,7 @@
+*.OLD.ipynb
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
+*.joblib
+model/*.joblib
