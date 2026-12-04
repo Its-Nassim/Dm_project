@@ -1,0 +1,2 @@
+model,best_cv_f1_macro,best_params,search_time_s,n_candidates
+KNN,0.4800942986066518,"{""clf__metric"": ""manhattan"", ""clf__n_neighbors"": 5, ""clf__weights"": ""distance""}",354.4814075999893,24

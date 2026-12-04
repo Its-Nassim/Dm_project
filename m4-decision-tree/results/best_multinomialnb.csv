@@ -1,0 +1,2 @@
+model,best_cv_f1_macro,best_params,search_time_s,n_candidates
+MultinomialNB,0.266019155996,"{""clf__alpha"": 0.01}",1.2540511999977753,6

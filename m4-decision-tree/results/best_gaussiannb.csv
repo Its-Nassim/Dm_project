@@ -1,0 +1,2 @@
+model,best_cv_f1_macro,best_params,search_time_s,n_candidates
+GaussianNB,0.3308718471938613,"{""clf__var_smoothing"": 1e-11}",3.367831700015813,7

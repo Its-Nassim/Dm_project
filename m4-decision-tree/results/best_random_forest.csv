@@ -1,0 +1,2 @@
+model,best_cv_f1_macro,best_params,search_time_s,n_candidates
+Random Forest,0.5862404759017574,"{""clf__n_jobs"": 1, ""clf__n_estimators"": 150, ""clf__min_samples_leaf"": 3, ""clf__max_features"": ""sqrt"", ""clf__max_depth"": null, ""clf__class_weight"": ""balanced_subsample""}",37.99929130001692,8
