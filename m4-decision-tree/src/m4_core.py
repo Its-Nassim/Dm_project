@@ -29,8 +29,7 @@ from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
                              confusion_matrix, f1_score, log_loss,
                              precision_recall_curve, precision_score,
                              recall_score, roc_auc_score, roc_curve,
-                             average_precision_score, top_k_accuracy_score,
-                             brier_score_loss)
+                             average_precision_score, top_k_accuracy_score)
 from sklearn.model_selection import (GridSearchCV, RandomizedSearchCV,
                                      StratifiedKFold, cross_validate,
                                      learning_curve, validation_curve)
