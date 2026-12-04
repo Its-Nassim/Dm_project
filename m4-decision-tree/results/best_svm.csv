@@ -1,0 +1,2 @@
+model,best_cv_f1_macro,best_params,search_time_s,n_candidates
+SVM,0.8029501595454814,"{""clf__C"": 100, ""clf__cache_size"": 2000, ""clf__class_weight"": null, ""clf__gamma"": 0.01, ""clf__kernel"": ""rbf""}",456.6198420000146,4
