@@ -1,0 +1,13 @@
+{
+  "selection": "pruned",
+  "best_params": {
+    "clf__ccp_alpha": 0.0001342276416146388
+  },
+  "cv_f1": 0.5839185755347651,
+  "test_f1": 0.6000782376170649,
+  "depth": 30,
+  "leaves": 1130,
+  "best_ccp_alpha": 0.0001342276416146388,
+  "joint_search_cv_f1": 0.5771309503694424,
+  "pruned_cv_f1": 0.5839185755347651
+}
