@@ -1,0 +1,18 @@
+{
+  "best_model": "SVM",
+  "best_params": {
+    "clf__C": 100,
+    "clf__cache_size": 2000,
+    "clf__class_weight": null,
+    "clf__gamma": 0.01,
+    "clf__kernel": "rbf"
+  },
+  "cv_f1_macro_mean": 0.8029501595454814,
+  "cv_f1_macro_std": 0.0075163258683004,
+  "test_accuracy": 0.8520765282314512,
+  "test_f1_macro": 0.8095043526910923,
+  "test_roc_auc_ovr_macro": 0.9681165831819802,
+  "test_qwk": 0.8658767116074181,
+  "model_size_mb": 5.81,
+  "fit_time_s": 274.3
+}
