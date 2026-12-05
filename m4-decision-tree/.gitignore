@@ -4,6 +4,8 @@ __pycache__/
 *.pyc
 .DS_Store
 .pytest_cache/
+.venv/
+venv/
 
 # Candidate models are experimental artifacts.  Only the final pipeline is
 # versioned so M5 can load exactly the model described in the report.
