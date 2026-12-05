@@ -30,7 +30,7 @@ macro en validation croisée (0.8030 ±
 0.0075) et sur le test
 (0.8095), avec un ROC-AUC de
 0.9681 et un QWK de
-0.8659. Latence mesurée : 28.3 ms par prédiction.
+0.8659. Latence d'inférence du modèle : 28.3 ms par prédiction (hors serveur).
 
 Le **Decision Tree** reste le modèle d'interprétation. L'élagage par
 coût-complexité réduit l'arbre de 3 734 à 1130 feuilles (profondeur
@@ -38,7 +38,17 @@ coût-complexité réduit l'arbre de 3 734 à 1130 feuilles (profondeur
 0.5839). Sur des **zipcodes jamais vus**, le F1 tombe à
 0.3757 : c'est la borne réaliste de généralisation.
 
+## Rapport
+
+Le rapport complet du module est dans
+[`docs/Rapport_M4.pdf`](docs/Rapport_M4.pdf) (source Markdown :
+[`docs/Rapport_M4.md`](docs/Rapport_M4.md)). Il couvre le protocole, les
+résultats par défaut et tunés, l'analyse du Decision Tree, les tests
+statistiques, les ablations et la fiche du modèle.
+
 ## Installation
+
+Depuis le dossier `m4-decision-tree/` :
 
 ```bash
 python -m venv .venv
@@ -84,7 +94,10 @@ Les tests couvrent le contrat des features (aucune colonne de fuite), le
 chargement du modèle dans un processus neuf, `predict_proba`, un zipcode
 inconnu et un prix invalide.
 
-## Contrat pour M5/M6
+## Contrat d'interface (pour M5/M6)
+
+Ce contrat décrit ce que M4 fournit ; l'application et l'interface sont hors
+périmètre de ce dossier.
 
 | Élément | Valeur |
 |---|---|
@@ -108,11 +121,14 @@ m4-decision-tree/
 │   ├── M4_decision_tree.ipynb
 │   └── M4_load_test.ipynb
 ├── scripts/run_experiments.py
+├── scripts/build_report.py
 ├── src/m4_core.py
 ├── tests/
 ├── docs/
 │   ├── benchmark_protocol.md
 │   ├── model_card.md
+│   ├── Rapport_M4.md
+│   ├── Rapport_M4.pdf
 │   ├── report/M4_report_section.md
 │   ├── figures/
 │   └── tables/

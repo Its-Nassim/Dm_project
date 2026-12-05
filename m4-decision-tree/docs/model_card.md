@@ -23,9 +23,10 @@ Estimer si le prix demandé pour un logement du **comté de King
 - 2 — trop cher ;
 - 3 — beaucoup trop cher.
 
-L'application Flask (`src/app.py`) expose ce modèle derrière `/api/predict`
-et `/predict`. Le modèle est chargé une fois au premier appel, jamais réentraîné
-en production.
+Le modèle est exporté pour être consommé par le module M5. Il doit être chargé
+une seule fois, jamais réentraîné côté serveur. Le présent dépôt M4 ne contient
+pas cette application : il fournit uniquement l'artefact et son contrat
+d'entrée/sortie.
 
 ## Hors périmètre
 
@@ -114,7 +115,7 @@ Les probabilités somment à 1. Pour le SVM, elles sont calibrées par Platt
 | Mesure | Valeur |
 |---|---|
 | Chargement initial | ~1 s |
-| Prédiction + probabilités (1 ligne) | 28.3 ms (médiane) |
+| Prédiction + probabilités (1 ligne) | 28.3 ms (médiane, inférence du modèle hors serveur) |
 | Taille du fichier | 5.81 Mo |
 | Dépendances | scikit-learn, pandas, numpy, joblib |
 
@@ -133,7 +134,6 @@ Les probabilités somment à 1. Pour le SVM, elles sont calibrées par Platt
 
 ```bash
 python -m pytest m4-decision-tree/tests -q
-python -m pytest tests/test_app.py -q
 python m4-decision-tree/scripts/run_experiments.py --stage final
 ```
 
@@ -142,8 +142,5 @@ zipcode inconnu, un prix invalide et la monotonie du prix.
 
 ## Maintenance
 
-- Réentraîner si la distribution des prix ou des zipcodes change.
-- Conserver la même version de scikit-learn que celle du fichier
-  `requirements.txt` : un modèle joblib n'est pas garanti compatible entre
-  versions majeures.
-- Mettre à jour `model_metadata.json` et ce document à chaque réentraînement.
+- Réentraîner si la distribution change ; garder la même version de
+  scikit-learn que dans `requirements.txt` et mettre à jour la fiche modèle.
