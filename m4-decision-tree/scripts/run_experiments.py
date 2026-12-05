@@ -544,6 +544,21 @@ def stage_final():
         "cv_f1_macro"].to_numpy()
     final_row, cm = save_eval(f"{clean_name} (final)", pipe, y_pred, y_score,
                               cv_best, fit_time)
+    # The deployed SVM is calibrated (probability=True); its probability-based
+    # ROC-AUC/log-loss differ slightly from the decision-function scores used
+    # during tuning.  Keep the final comparison table consistent with the
+    # artifact that is actually shipped.
+    for col in ("accuracy", "balanced_accuracy", "precision_macro",
+                "recall_macro", "f1_macro", "f1_weighted", "qwk",
+                "top2_accuracy", "roc_auc_ovr_macro", "log_loss"):
+        if col in comparison.columns and col in final_row:
+            comparison.loc[best_name, col] = final_row[col]
+    comparison.to_csv(FINAL_CSV)
+    markdown_table(comparison[["accuracy", "balanced_accuracy", "f1_macro",
+                               "roc_auc_ovr_macro", "cv_f1_macro_mean",
+                               "cv_f1_macro_std"]].round(3),
+                   TABLES / "m4_final_comparison.md")
+    C.plot_comparison(comparison, "m4_all_models_comparison.png")
     pd.DataFrame([final_row]).to_csv(RESULTS / "final_metrics.csv", index=False)
     C.plot_confusion(cm, f"{clean_name} (final)", "m4_final_confusion.png")
     pd.DataFrame(C.classification_report(C.y_test, y_pred, labels=CLASSES,
@@ -588,8 +603,10 @@ def stage_final():
         })
     stats_df = pd.DataFrame(stat_rows)
     stats_df.to_csv(RESULTS / "stat_tests.csv", index=False)
-    markdown_table(stats_df.set_index("compared_to"), TABLES / "m4_stat_tests.md",
-                   floatfmt=".4f")
+    stats_md = stats_df.copy()
+    stats_md["mcnemar_p"] = stats_md["mcnemar_p"].map(lambda v: f"{v:.1e}")
+    markdown_table(stats_md.set_index("compared_to").rename_axis("Comparé à"),
+                   TABLES / "m4_stat_tests.md", floatfmt=".4f")
 
     # ---- Ablations --------------------------------------------------------
     log("  ablations")

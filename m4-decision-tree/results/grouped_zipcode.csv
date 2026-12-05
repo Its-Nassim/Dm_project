@@ -1,0 +1,2 @@
+setting,n_train,n_test,test_f1,test_accuracy
+GroupShuffleSplit by zipcode (unseen locations),13569,3573,0.3757059558922041,0.38399104394066613
