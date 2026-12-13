@@ -1,0 +1,2 @@
+C,gamma,cv_f1_mean,test_f1,test_accuracy,modele_m4_test_f1,modele_m4_test_accuracy,nouveau_seul_juste,m4_seul_juste,mcnemar_p
+1000,0.01,0.822878,0.834501,0.865376,0.809504,0.852077,195,138,0.002103
