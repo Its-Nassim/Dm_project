@@ -70,9 +70,9 @@ Trois expériences complémentaires précisent ces résultats
 
 | Code | Rôle | Dossier |
 |---|---|---|
-| IASD10 (leader) | M3 — prétraitement et évaluation | [`m3-preprocessing/`](m3-preprocessing) |
 | RSD01 | M1 — données et analyse exploratoire | [`Data_Cleaning/`](Data_Cleaning) |
 | IASD18 | M2 — création de la cible | [`Target_creation/`](Target_creation) |
+| IASD10 (leader) | M3 — prétraitement et évaluation | [`m3-preprocessing/`](m3-preprocessing) |
 | RSD15 | M4 — modélisation et comparaison ; application Streamlit et expériences complémentaires | [`m4-decision-tree/`](m4-decision-tree), [`src/`](src), [`experiments/`](experiments) |
 | CS11 | M5 — serveur Flask | branche [`m5-backend`](https://github.com/Its-Nassim/Dm_project/tree/m5-backend) |
 | IASD20 | M6 — interface web React | [`Frontend/`](Frontend) |
