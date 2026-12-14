@@ -15,6 +15,10 @@ export default defineConfig(({ mode }) => {
         '^/predict_batch$': api,
         '^/health$': api,
         '^/model_info$': api,
+        '^/schema$': api,
+        '^/models$': api,
+        '^/predict_all$': api,
+        '^/download/': api,
       },
     },
     preview: {
