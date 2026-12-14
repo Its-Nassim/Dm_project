@@ -9,3 +9,4 @@
 | 5 | [`M4_decision_tree.ipynb`](../m4-decision-tree/notebook/M4_decision_tree.ipynb) | Réglage et comparaison des modèles (M4) |
 | 6 | [`M4_load_test.ipynb`](../m4-decision-tree/notebook/M4_load_test.ipynb) | Chargement du modèle exporté (M4) |
 | 7 | [`experiences_complementaires.ipynb`](experiences_complementaires.ipynb) | Quartiers inconnus, grille étendue du SVM et cohérence avec le prix |
+| 8 | [`tests_statistiques_cible.ipynb`](tests_statistiques_cible.ipynb) | Tests statistiques sur la classe de prix : khi-deux, Kendall, Kruskal-Wallis, Fisher, avec correction des tests multiples |
