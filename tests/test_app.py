@@ -31,6 +31,20 @@ def test_class_going_back_down_is_explained():
     assert any("redescend" in c.value for c in app.caption)
 
 
+def test_first_example_is_consistent():
+    """Le premier écran montre un cas simple : modèle et règle d'accord, classe toujours croissante."""
+    app = _page("prediction")
+    assert not any("redescend" in c.value for c in app.caption)
+    assert not any("La règle de comparaison donne" in i.value for i in app.info)
+
+
+def test_models_page_compares_with_the_rule():
+    app = _page("models")
+    assert "fait mieux que le SVM de l'application (85,2 %)" in " ".join(m.value for m in app.markdown)
+    app.selectbox[1].set_value("K-NN").run()
+    assert not app.exception
+
+
 def test_example_fills_the_form():
     app = _page("prediction")
     app.selectbox(key="example").set_value(0).run()

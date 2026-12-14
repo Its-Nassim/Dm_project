@@ -27,25 +27,38 @@ def page() -> None:
         st.dataframe(table[list(METRICS)].astype(float).rename(columns=METRICS)
                      .style.format("{:.3f}", decimal=","))
 
+    st.header("Un modèle fait-il mieux que la formule ?")
+    rule = datasets.load_rule_comparison()
+    st.markdown("La classe se calcule aussi sans apprentissage automatique : le prix au pied carré, divisé "
+                "par la médiane du quartier. Le tableau donne l'exactitude sur le test, sans puis avec ce "
+                "**rapport** comme variable. Les médianes viennent des logements d'apprentissage seulement.")
+    st.table((rule * 100).rename(columns={"sans rapport": "Sans le rapport",
+                                          "avec rapport": "Avec le rapport"})
+             .style.format("{:.1f} %", decimal=",", na_rep="–"))
+    st.markdown(f"Dans un quartier connu, la formule ({_percent(rule.loc['Formule seule', 'avec rapport'])}) "
+                "fait mieux que le SVM de l'application "
+                f"({_percent(rule.loc['SVM (RBF)', 'sans rapport'])}). Ce SVM ne connaît pas le rapport : son "
+                "score mesure à quel point il a retrouvé la règle seul. Avec le rapport, l'arbre et le SVM "
+                "égalent la formule, sans la dépasser.")
+
+    st.header("Les erreurs de chaque modèle")
+    name = st.selectbox("Modèle", list(datasets.MODELS))
     left, right = st.columns(2, gap="large")
     with left:
-        st.header("Matrice de confusion")
-        name = st.selectbox("Modèle", list(datasets.MODELS))
+        st.subheader("Matrice de confusion")
         st.altair_chart(charts.confusion(datasets.load_confusion(name)), width="stretch")
     with right:
-        st.header("Courbes ROC du SVM")
-        st.altair_chart(charts.roc(datasets.load_test_predictions()), width="stretch")
+        st.subheader("Courbes ROC")
+        st.altair_chart(charts.roc(datasets.load_roc(name)), width="stretch")
 
     st.header("Et dans un quartier inconnu ?")
-    results = datasets.load_generalisation()
-    if results is None:
-        st.info("Lancez `python experiments/grouped_zipcode_cv.py` pour calculer ces résultats.")
-        return
-    pivot = results.pivot(index="modele", columns="protocole", values="f1_macro_mean")
-    pivot = pivot.loc[["SVM", "Arbre elague", "Zero-R"]].rename(index={"Arbre elague": "Arbre élagué"})
     st.markdown("F1 macro moyen sur cinq plis, selon que les codes postaux du test ont été vus ou non "
                 "pendant l'apprentissage.")
-    st.dataframe(pivot.rename_axis("Modèle").rename(columns=str.capitalize)
-                 .style.format("{:.3f}", decimal=","))
-    st.markdown("Le SVM est le meilleur dans les quartiers connus, mais l'arbre élagué résiste mieux "
-                "ailleurs. Aucun des deux ne doit servir hors du comté de King.")
+    st.dataframe(datasets.load_generalisation().style.format("{:.3f}", decimal=","))
+    st.markdown("Sans médiane locale, la formule perd son avantage. La forêt aléatoire et l'arbre résistent "
+                "mieux, mais leur exactitude dépasse à peine celle de Zero-R. Aucun modèle ne doit servir "
+                "hors du comté de King.")
+
+
+def _percent(value: float) -> str:
+    return f"{state.decimal(value * 100, 1)} %"

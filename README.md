@@ -36,7 +36,7 @@ aucun entraînement n'est nécessaire.
 | — *Négocier* | Limite de prix raisonnable pour l'acheteur ou le vendeur, et cinq ventes comparables |
 | **Carte** | Les 21 428 ventes à leur emplacement réel, ou les 70 codes postaux ; un clic ouvre l'analyse du logement |
 | **Exploration** | Statistiques descriptives, données manquantes, distributions, fréquences, corrélations et filtres |
-| **Modèles** | Comparaison des six familles, matrices de confusion, courbes ROC, comportement dans un quartier inconnu |
+| **Modèles** | Comparaison des six familles et de la formule, matrice de confusion et courbes ROC de chaque modèle, comportement dans un quartier inconnu |
 | **Jeu** | Dix logements de test à classer, contre le SVM et Zero-R |
 | **À propos** | Méthode, limites et sources |
 
@@ -45,6 +45,29 @@ aucun entraînement n'est nécessaire.
 ![Carte des ventes](docs/figures/app_carte.png)
 
 ![Jeu](docs/figures/app_jeu.png)
+
+## Serveur et site web
+
+Le modèle est aussi accessible par un serveur Flask ([`m5-backend/`](m5-backend)) et un site React
+([`Frontend/`](Frontend)). Le serveur reçoit un logement ou un fichier CSV et répond avec la classe et les
+probabilités. Les six modèles sont disponibles ; le SVM est utilisé par défaut.
+
+Il faut Node.js 20.19 ou plus récent pour construire le site. Depuis la racine du dépôt, avec l'environnement
+Python activé :
+
+```bash
+python m5-backend/scripts/export_models.py    # écrit les cinq autres modèles, quelques secondes
+cd Frontend
+npm ci
+npm run build
+cd ..
+python m5-backend/app.py                      # site et serveur sur http://127.0.0.1:5000
+```
+
+Ne copiez pas `Frontend/.env.example` en `.env` : ce réglage remplace le modèle par des réponses simulées. Sans ce
+fichier, les réponses viennent bien du modèle, même si le site affiche encore « Local mock response ».
+
+Les routes, les formats et les erreurs sont décrits dans la [documentation de l'API](m5-backend/docs/API.md).
 
 ## Résultats clés
 
@@ -59,7 +82,9 @@ Jeu de test : 4 286 logements jamais vus pendant l'apprentissage.
 | Bayes gaussien | 0,598 | 0,345 | 0,709 | 0,275 |
 | Zero-R (référence) | 0,586 | 0,185 | 0,500 | 0,000 |
 
-Le SVM dépasse chaque concurrent de façon significative (test de McNemar, p < 10⁻¹⁰⁰).
+Le SVM dépasse chaque concurrent de façon significative (test de McNemar, p < 10⁻¹⁰⁰). Le détail par classe est
+dans les [matrices de confusion](docs/figures/matrices_confusion.png) et les
+[courbes ROC](docs/figures/courbes_roc.png) des six familles.
 
 Quatre expériences complémentaires précisent ces résultats
 ([notebook](notebooks/experiences_complementaires.ipynb)) :
@@ -113,7 +138,7 @@ Les explications et les conseils ont aussi été contrôlés sur 300 logements d
 | IASD18 | [mezhoudkarim08-create](https://github.com/mezhoudkarim08-create) | M2 — création de la cible | [`Target_creation/`](Target_creation) |
 | IASD10 (leader) | [Its-Nassim](https://github.com/Its-Nassim) | M3 — prétraitement et évaluation | [`m3-preprocessing/`](m3-preprocessing) |
 | RSD15 | [pavixo](https://github.com/pavixo) | M4 — modélisation et comparaison ; application Streamlit et expériences complémentaires | [`m4-decision-tree/`](m4-decision-tree), [`src/`](src), [`experiments/`](experiments) |
-| CS11 | [anrayen](https://github.com/anrayen) | M5 — serveur Flask | branche [`m5-backend`](https://github.com/Its-Nassim/Dm_project/tree/m5-backend) |
+| CS11 | [anrayen](https://github.com/anrayen) | M5 — serveur Flask | [`m5-backend/`](m5-backend) |
 | IASD20 | [Oukrif1001](https://github.com/Oukrif1001) | M6 — interface web React | [`Frontend/`](Frontend) |
 
 Une partie des commits personnels se trouve dans les branches des modules :
@@ -133,22 +158,26 @@ docs/            rapport PDF et figures
 experiments/     scripts des expériences complémentaires et leurs résultats
 scripts/         génération de data/peer_reference.csv
 tests/           tests de l'application
-Data_Cleaning/  Target_creation/  m3-preprocessing/  m4-decision-tree/  Frontend/   modules M1 à M4 et M6
+Data_Cleaning/  Target_creation/  m3-preprocessing/  m4-decision-tree/  m5-backend/  Frontend/   modules M1 à M6
 ```
 
 ## Reproduire
 
 ```bash
-python -m pytest                              # tests de l'application, lancés aussi par GitHub à chaque envoi
+python -m pytest                              # tests de l'application
+python -m pytest m5-backend/tests             # tests du serveur Flask
 python scripts/build_peer_reference.py        # table des prix médians
 python experiments/grouped_zipcode_cv.py      # quartiers inconnus
 python experiments/svm_extended_grid.py       # grille étendue du SVM, une dizaine de minutes
 python experiments/price_monotonicity.py      # cohérence avec le prix, quelques minutes
 python experiments/rule_baseline.py           # modèles comparés à la formule, environ cinq minutes
+python experiments/roc_all_models.py          # courbes ROC des six familles, moins d'une minute
 python experiments/advice_summary.py          # contrôle des explications et des limites de prix
 python experiments/target_tests.py            # tests statistiques sur la classe de prix
 python experiments/plot_results.py            # figures des expériences dans docs/figures/
 ```
+
+GitHub lance ces deux séries de tests, et celle du module M4, à chaque pull request et à chaque envoi sur `main`.
 
 L'entraînement des six modèles est décrit dans [`m4-decision-tree/README.md`](m4-decision-tree/README.md).
 
@@ -156,6 +185,7 @@ L'entraînement des six modèles est décrit dans [`m4-decision-tree/README.md`]
 
 - [Rapport du mini-projet](docs/Rapport_MiniProject.pdf)
 - [Fiche du modèle](m4-decision-tree/docs/model_card.md)
+- [Documentation de l'API](m5-backend/docs/API.md)
 
 ## Utilisation de l'IA
 

@@ -8,7 +8,6 @@ from __future__ import annotations
 import altair as alt
 import numpy as np
 import pandas as pd
-from sklearn.metrics import roc_auc_score, roc_curve
 
 from .config import (CLASS_COLORS, CLASS_NAMES, FEATURE_LABELS, GRID, INK, MUTED,
                      SERIES_BLUE)
@@ -174,16 +173,13 @@ def confusion(matrix: np.ndarray) -> alt.Chart:
     return _style(cells + labels, 400)
 
 
-def roc(predictions: pd.DataFrame) -> alt.Chart:
-    """Courbes ROC un-contre-tous du modèle final."""
+def roc(curves: pd.DataFrame) -> alt.Chart:
+    """Courbes ROC un-contre-tous d'un modèle, une par classe."""
     parts = []
     for class_id, name in CLASS_NAMES.items():
-        truth, score = predictions["y_true"] == class_id, predictions[f"proba_{class_id}"]
-        fpr, tpr, _ = roc_curve(truth, score)
-        keep = np.unique(np.linspace(0, len(fpr) - 1, 150).astype(int))
-        auc = f"{roc_auc_score(truth, score):.3f}".replace(".", ",")
-        label = f"{name} (AUC {auc})"
-        parts.append(pd.DataFrame({"x": fpr[keep], "y": tpr[keep], "Classe": label}))
+        rows = curves[curves["classe"] == class_id]
+        auc = f"{rows['auc'].iloc[0]:.3f}".replace(".", ",")
+        parts.append(pd.DataFrame({"x": rows["fpr"], "y": rows["tpr"], "Classe": f"{name} (AUC {auc})"}))
     data = pd.concat(parts)
     labels = list(dict.fromkeys(data["Classe"]))
     lines = alt.Chart(data).mark_line(strokeWidth=2).encode(
@@ -191,7 +187,7 @@ def roc(predictions: pd.DataFrame) -> alt.Chart:
         y=alt.Y("y:Q", title="Taux de vrais positifs", scale=alt.Scale(domain=[0, 1])),
         color=alt.Color("Classe:N", sort=labels, title=None,
                         scale=alt.Scale(domain=labels, range=list(CLASS_COLORS.values())),
-                        legend=alt.Legend(orient="bottom", columns=2)),
+                        legend=alt.Legend(orient="bottom", columns=1, labelLimit=260)),
         tooltip=["Classe", alt.Tooltip("x:Q", format=".2f", title="faux positifs"),
                  alt.Tooltip("y:Q", format=".2f", title="vrais positifs")])
     chance = alt.Chart(pd.DataFrame({"x": [0, 1], "y": [0, 1]})).mark_line(

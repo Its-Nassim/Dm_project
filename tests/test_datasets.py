@@ -18,6 +18,27 @@ def test_confusion_matrix_matches_the_table(label):
     assert np.trace(matrix) / matrix.sum() == pytest.approx(accuracy, abs=1e-3)
 
 
+@pytest.mark.parametrize("label", list(datasets.MODELS))
+def test_roc_curves_match_the_table(label):
+    auc = datasets.load_roc(label).groupby("classe")["auc"].first()
+    assert auc.index.tolist() == [0, 1, 2, 3]
+    assert auc.mean() == pytest.approx(datasets.load_comparison().loc[label, "roc_auc_ovr_macro"], abs=1e-3)
+
+
+def test_rule_comparison_uses_the_published_scores():
+    rule, table = datasets.load_rule_comparison(), datasets.load_comparison()
+    assert rule.loc["Formule seule", "avec rapport"] == pytest.approx(0.957, abs=1e-3)
+    for label in rule.index.drop("Formule seule"):
+        assert rule.loc[label, "sans rapport"] == pytest.approx(table.loc[label, "accuracy"], abs=1e-3)
+
+
+def test_generalisation_covers_the_rule_and_every_model():
+    table = datasets.load_generalisation()
+    assert set(table.index) == {"Formule seule", *datasets.MODELS}
+    assert not table.isna().any().any()
+    assert table["Quartier inconnu"].idxmax() == "Forêt aléatoire"
+
+
 def test_missing_summary_covers_every_raw_column(houses):
     raw = datasets.load_raw()
     summary = datasets.missing_summary(raw, houses)
