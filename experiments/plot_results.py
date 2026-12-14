@@ -15,6 +15,13 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 FIGURES = HERE.parent / "docs" / "figures"
 BLUE, ORANGE, AQUA, INK, MUTED = "#257de0", "#f47230", "#00b894", "#191919", "#666666"
+M4_RESULTS = HERE.parent / "m4-decision-tree" / "results"
+# Classes : mêmes noms et mêmes couleurs que dans l'application
+CLASSES = {"Moins cher que la moyenne": "#257de0", "Prix raisonnable": "#00b894",
+           "Trop cher": "#f2a600", "Beaucoup trop cher": "#ec4647"}
+CONFUSIONS = {"SVM (RBF)": "cm_svm_final.csv", "Arbre de décision": "cm_Decision_Tree_tuned.csv",
+              "Forêt aléatoire": "cm_random_forest_tuned.csv", "K-NN": "cm_knn_tuned.csv",
+              "Bayes gaussien": "cm_gaussiannb_tuned.csv", "Zero-R": "cm_default_zero_r.csv"}
 
 
 def _clean(ax) -> None:
@@ -114,9 +121,62 @@ def plot_rule_baseline():
     return fig
 
 
+def plot_confusions():
+    """Matrices de confusion des six familles, en pourcentage de chaque classe réelle."""
+    fig, axes = plt.subplots(2, 3, figsize=(9.5, 6.6), sharex=True, sharey=True)
+    for ax, (name, file) in zip(axes.flat, CONFUSIONS.items()):
+        counts = pd.read_csv(M4_RESULTS / file, index_col=0).to_numpy()
+        share = counts / counts.sum(axis=1, keepdims=True) * 100
+        ax.imshow(share, cmap="Blues", vmin=0, vmax=100)
+        for i in range(4):
+            for j in range(4):
+                ax.text(j, i, f"{share[i, j]:.0f}", ha="center", va="center", fontsize=11,
+                        color="white" if share[i, j] > 55 else INK)
+        ax.set_title(name, loc="left", color=INK, fontsize=11.5)
+        ax.set_xticks(range(4))
+        ax.set_yticks(range(4))
+        ax.tick_params(colors=INK, length=0)
+        ax.spines[:].set_visible(False)
+        ax.set_xticks([0.5, 1.5, 2.5], minor=True)
+        ax.set_yticks([0.5, 1.5, 2.5], minor=True)
+        ax.grid(which="minor", color="white", lw=2)
+        ax.tick_params(which="minor", length=0)
+    fig.supxlabel("Classe prédite", color=MUTED, fontsize=11)
+    fig.supylabel("Classe réelle", color=MUTED, fontsize=11)
+    fig.tight_layout(h_pad=1.8)
+    return fig
+
+
+def plot_roc():
+    """Courbes ROC un-contre-tous : un graphique par modèle, une courbe par classe."""
+    curves = pd.read_csv(RESULTS / "roc_curves.csv")
+    fig, axes = plt.subplots(2, 3, figsize=(9.5, 6.9), sharex=True, sharey=True)
+    for ax, name in zip(axes.flat, CONFUSIONS):
+        rows = curves[curves["modele"] == name]
+        ax.plot([0, 1], [0, 1], color="#c2c2c2", lw=1.2, ls="--")
+        for c, color in enumerate(CLASSES.values()):
+            line = rows[rows["classe"] == c]
+            ax.plot(line["fpr"], line["tpr"], color=color, lw=2)
+            ax.text(0.97, 0.37 - 0.085 * c, f"classe {c} : {_fr(line['auc'].iloc[0])}", ha="right",
+                    color=INK, fontsize=9.5)
+            ax.plot([0.44, 0.50], [0.385 - 0.085 * c] * 2, color=color, lw=2.5)
+        mean = rows.groupby("classe")["auc"].first().mean()
+        ax.text(0.97, 0.03, f"moyenne : {_fr(mean)}", ha="right", color=INK, fontsize=9.5, weight="bold")
+        ax.set_title(name, loc="left", color=INK, fontsize=11.5)
+        _clean(ax)
+        ax.set_aspect("equal")
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.set_major_formatter(lambda value, _: f"{value:.1f}".replace(".", ","))
+    fig.supxlabel("Taux de faux positifs", color=MUTED, fontsize=11)
+    fig.supylabel("Taux de vrais positifs", color=MUTED, fontsize=11)
+    fig.tight_layout()
+    return fig
+
+
 if __name__ == "__main__":
     FIGURES.mkdir(parents=True, exist_ok=True)
     for name, plot in [("codes_postaux_inconnus", plot_zipcodes), ("svm_grille_etendue", plot_svm_grid),
-                       ("formule_et_modeles", plot_rule_baseline)]:
+                       ("formule_et_modeles", plot_rule_baseline),
+                       ("matrices_confusion", plot_confusions), ("courbes_roc", plot_roc)]:
         plot().savefig(FIGURES / f"{name}.png", dpi=180)
         print(f"docs/figures/{name}.png")
