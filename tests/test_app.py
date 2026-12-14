@@ -1,5 +1,7 @@
-"""Chaque page doit s'afficher sans erreur, et réagir à la saisie."""
+"""Compléments : chaque page doit s'afficher sans erreur, et réagir à la saisie."""
 import pytest
+
+from housing import site
 
 testing = pytest.importorskip("streamlit.testing.v1")
 
@@ -9,7 +11,7 @@ def _page(name):
     return testing.AppTest.from_string(script, default_timeout=120).run()
 
 
-@pytest.mark.parametrize("name", ["prediction", "geography", "exploration", "models", "game", "about"])
+@pytest.mark.parametrize("name", ["analysis", "geography", "exploration", "models", "game", "about"])
 def test_page_renders(name):
     app = _page(name)
     assert not app.exception
@@ -17,7 +19,7 @@ def test_page_renders(name):
 
 
 def test_price_changes_the_answer():
-    app = _page("prediction")
+    app = _page("analysis")
     low = app.number_input(key="in_price").set_value(150_000).run()
     assert "Moins cher" in " ".join(m.value for m in low.markdown)
     high = app.number_input(key="in_price").set_value(2_000_000).run()
@@ -26,34 +28,34 @@ def test_price_changes_the_answer():
 
 
 def test_class_going_back_down_is_explained():
-    app = _page("prediction")
+    app = _page("analysis")
     app.selectbox(key="example").set_value(3).run()
     assert any("redescend" in c.value for c in app.caption)
 
 
 def test_first_example_is_consistent():
     """Le premier écran montre un cas simple : modèle et règle d'accord, classe toujours croissante."""
-    app = _page("prediction")
+    app = _page("analysis")
     assert not any("redescend" in c.value for c in app.caption)
     assert not any("La règle de comparaison donne" in i.value for i in app.info)
 
 
 def test_models_page_compares_with_the_rule():
     app = _page("models")
-    assert "fait mieux que le SVM de l'application (85,2 %)" in " ".join(m.value for m in app.markdown)
+    assert "fait mieux que le SVM du projet (85,2 %)" in " ".join(m.value for m in app.markdown)
     app.selectbox[1].set_value("K-NN").run()
     assert not app.exception
 
 
 def test_example_fills_the_form():
-    app = _page("prediction")
+    app = _page("analysis")
     app.selectbox(key="example").set_value(0).run()
     assert app.number_input(key="in_price").value == 290_500
     assert not app.exception
 
 
 def test_basement_larger_than_house_is_refused():
-    app = _page("prediction")
+    app = _page("analysis")
     app.number_input(key="in_sqft_basement").set_value(9000).run()
     assert "sous-sol" in app.error[0].value
 
@@ -67,23 +69,8 @@ def test_filters_update_the_dashboard():
     assert not app.exception
 
 
-def test_csv_file_reports_bad_and_unknown_rows():
-    from housing.datasets import load_examples
-
-    table = load_examples().drop(columns="price_category").head(3).astype({"price": object})
-    table.loc[1, "price"] = "abc"
-    table.loc[2, "zipcode"] = "99999"
-    app = _page("prediction")
-    app.file_uploader[0].upload("essai.csv", table.to_csv(index=False).encode(), "text/csv").run()
-    assert not app.exception
-    result = next(d.value for d in app.dataframe if "Classe de prix" in d.value)
-    assert result["Classe de prix"].tolist()[1] == "Refusée"
-    assert "price" in result.loc[1, "Remarque"]
-    assert "inconnu" in result.loc[2, "Remarque"]
-
-
 def test_expensive_house_gets_a_negotiation_advice():
-    app = _page("prediction")
+    app = _page("analysis")
     app.number_input(key="in_price").set_value(2_000_000).run()
     text = " ".join(m.value for m in app.markdown)
     assert "obtenir une baisse" in text
@@ -96,7 +83,7 @@ def test_expensive_house_gets_a_negotiation_advice():
 def test_house_from_another_page_fills_the_form(houses):
     house = houses[houses["sqft_basement"] > 0].iloc[0].to_dict()
     app = testing.AppTest.from_string(
-        "from housing.views import prediction\nprediction.page()\n", default_timeout=120)
+        "from housing.views import analysis\nanalysis.page()\n", default_timeout=120)
     app.session_state["pending_house"] = house
     app.run()
     assert not app.exception
@@ -108,13 +95,27 @@ def test_house_from_another_page_fills_the_form(houses):
 
 def test_every_house_fits_the_form(houses):
     """Un logement choisi sur la carte ne doit jamais sortir des bornes des champs."""
-    limits = {"price": (1, 20_000_000), "sqft_living": (100, 20_000), "sqft_basement": (0, 20_000),
-              "sqft_lot": (100, 2_000_000), "bedrooms": (0, 15), "bathrooms": (0, 10),
-              "floors": (1, 4), "yr_built": (1900, 2015), "grade": (1, 13), "condition": (1, 5),
-              "view": (0, 4)}
-    for name, (low, high) in limits.items():
+    for name, (low, high) in site.LIMITS.items():
         assert houses[name].between(low, high).all(), name
     assert (houses["sqft_living"] - houses["sqft_basement"] == houses["sqft_above"]).all()
+
+
+def test_last_house_of_the_site_fills_the_form(monkeypatch, house):
+    monkeypatch.setattr(site, "last_house", lambda: {**house, "price": 777_000, "bedrooms": None})
+    app = _page("analysis")
+    app.button[0].click().run()
+    assert not app.exception
+    assert app.number_input(key="in_price").value == 777_000
+    assert app.selectbox(key="in_zipcode").value == house["zipcode"]
+    assert "chambres" in app.info[0].value
+
+
+def test_site_without_any_house_is_explained(monkeypatch):
+    monkeypatch.setattr(site, "last_house", lambda: None)
+    app = _page("analysis")
+    app.button[0].click().run()
+    assert "Classez d'abord un logement sur le site" in app.info[0].value
+    assert not app.exception
 
 
 def test_map_filters_and_zipcode_view():

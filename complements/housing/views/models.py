@@ -36,7 +36,7 @@ def page() -> None:
                                           "avec rapport": "Avec le rapport"})
              .style.format("{:.1f} %", decimal=",", na_rep="–"))
     st.markdown(f"Dans un quartier connu, la formule ({_percent(rule.loc['Formule seule', 'avec rapport'])}) "
-                "fait mieux que le SVM de l'application "
+                "fait mieux que le SVM du projet "
                 f"({_percent(rule.loc['SVM (RBF)', 'sans rapport'])}). Ce SVM ne connaît pas le rapport : son "
                 "score mesure à quel point il a retrouvé la règle seul. Avec le rapport, l'arbre et le SVM "
                 "égalent la formule, sans la dépasser.")

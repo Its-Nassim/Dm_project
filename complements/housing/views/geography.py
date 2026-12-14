@@ -55,7 +55,7 @@ def _selected(house) -> None:
         d.metric("Code postal", house["zipcode"])
         st.markdown(f"Classe : **{CLASS_NAMES[house['price_category']]}**")
         if st.button("Analyser ce logement", type="primary"):
-            state.open_in_prediction(house)
+            state.open_in_analysis(house)
 
 
 def _by_zipcode(located) -> None:

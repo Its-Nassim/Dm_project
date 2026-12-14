@@ -103,7 +103,7 @@ def page() -> None:
         a, b, _ = st.columns([2, 2, 3])
         a.button("Voir le résultat" if last else "Logement suivant", type="primary", on_click=_next)
         if b.button("Voir l'analyse complète"):
-            state.open_in_prediction(house)
+            state.open_in_analysis(house)
         return
     _hint(house, number)
     st.markdown("**Votre avis ?**")

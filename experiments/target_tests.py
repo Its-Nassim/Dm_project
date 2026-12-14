@@ -17,7 +17,7 @@ import pandas as pd
 from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "complements"))
 
 from housing.config import (CLASS_COLORS, CLASS_NAMES, GRID, INK, LABELED_CSV,  # noqa: E402
                             MUTED, SERIES_BLUE)

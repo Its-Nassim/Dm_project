@@ -67,11 +67,11 @@ def price_guide(house: dict) -> negotiation.PriceGuide | None:
     return negotiation.price_guide(predictor(), peers(), house)
 
 
-def open_in_prediction(house) -> None:
-    """Ouvre la page Prédiction avec ce logement déjà saisi."""
+def open_in_analysis(house) -> None:
+    """Ouvre la page Analyse avec ce logement déjà saisi."""
     st.session_state[PENDING_HOUSE] = dict(house)
-    if "prediction" in PAGES:
-        st.switch_page(PAGES["prediction"])
+    if "analysis" in PAGES:
+        st.switch_page(PAGES["analysis"])
 
 
 def dollars(value: float) -> str:
