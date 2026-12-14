@@ -49,9 +49,10 @@ L'accueil présente aussi les quatre classes avec une maison en 3D :
 Le serveur peut être utilisé par un autre programme : les routes, les formats et les erreurs sont décrits dans la
 [documentation de l'API](m5-backend/docs/API.md). Les six modèles sont disponibles ; le SVM répond par défaut.
 
-**État du site.** Les réponses viennent bien du modèle, même si quelques textes parlent encore d'une réponse simulée
-(« Local mock response »). La page *Analytics* attend ses données : le tableau de bord se trouve pour l'instant dans les
-compléments, page *Exploration*.
+**État du site.** Les réponses viennent du SVM déployé et les textes de l'interface le nomment. La page
+*Analytics* présente la répartition des classes, la distribution des prix et les codes postaux les plus actifs,
+à partir d'un fichier régénéré par `python scripts/build_analytics.py`. Le tableau de bord détaillé (filtres,
+distributions, corrélations) reste dans les compléments, page *Exploration*.
 
 ## Le travail de chaque module
 
@@ -64,7 +65,7 @@ Chaque module utilise le résultat du précédent :
 | [**M3** — prétraitement](m3-preprocessing) | Partition 80/20, contrat d'entrée, préparation des variables et outils d'évaluation | M4, M5 |
 | [**M4** — modélisation](m4-decision-tree) | Six familles de modèles, 112 configurations, modèle final et fiche du modèle | M5 |
 | [**M5** — serveur](m5-backend) | Contrôle des entrées, six modèles servis, traitement des fichiers CSV, 106 tests | M6, compléments |
-| [**M6** — site](Frontend) | Formulaire, envoi de fichiers CSV, maison en 3D, présentation du modèle, 11 tests | Utilisateur |
+| [**M6** — site](Frontend) | Formulaire, envoi de fichiers CSV, maison en 3D, tableau de bord, présentation du modèle, 17 tests | Utilisateur |
 
 [`src/app.py`](src/app.py) assemble ces modules sans les modifier.
 
@@ -190,7 +191,7 @@ complements/      compléments d'analyse (Streamlit)
 experiments/      scripts des expériences complémentaires et leurs résultats
 notebooks/        expériences complémentaires, tests statistiques, index des notebooks des modules
 data/             table des prix médians des compléments, index des jeux de données
-scripts/          génération de data/peer_reference.csv
+scripts/          génération de data/peer_reference.csv et des données de la page Analytics
 tests/            tests de l'assemblage et des compléments
 docs/             rapport PDF et figures
 ```
@@ -202,6 +203,7 @@ python -m pytest                              # tests de l'assemblage et des com
 python -m pytest m5-backend/tests             # tests du serveur Flask
 npm --prefix Frontend test                    # tests du site
 python scripts/build_peer_reference.py        # table des prix médians
+python scripts/build_analytics.py             # données de la page Analytics du site
 python experiments/grouped_zipcode_cv.py      # quartiers inconnus
 python experiments/svm_extended_grid.py       # grille étendue du SVM, une dizaine de minutes
 python experiments/price_monotonicity.py      # cohérence avec le prix, quelques minutes

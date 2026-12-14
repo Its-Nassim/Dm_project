@@ -1,21 +1,21 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import ClassBadge from '../components/ClassBadge.jsx'
 import ProbabilityList from '../components/ProbabilityList.jsx'
 import SchemaField from '../components/SchemaField.jsx'
 import { fieldMeta, fieldOrder } from '../config/fieldMeta.js'
-import { predictSingle, predictBatch, ApiError } from '../api/client.js'
+import { predictSingle, predictBatch, downloadResults, ApiError } from '../api/client.js'
 import { buildPredictionPayload } from '../lib/payload.js'
 import { validateCsvRows, validateHousingInput } from '../lib/validation.js'
 import { parseCsvText } from '../lib/csv.js'
 
 export default function PredictionForm() {
-  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const mode = searchParams.get('mode') || 'single'
   const [input, setInput] = useState({})
   const [result, setResult] = useState(null)
   const [batchRows, setBatchRows] = useState([])
+  const [batchResult, setBatchResult] = useState(null)
   const [formErrors, setFormErrors] = useState([])
   const [batchErrors, setBatchErrors] = useState([])
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -77,6 +77,7 @@ export default function PredictionForm() {
     setResult(null)
     setFormErrors([])
     setBatchRows([])
+    setBatchResult(null)
     setBatchErrors([])
   }
 
@@ -84,6 +85,7 @@ export default function PredictionForm() {
     const file = event.target.files[0]
     if (!file) {
       setBatchRows([])
+      setBatchResult(null)
       setBatchErrors([])
       return
     }
@@ -94,12 +96,14 @@ export default function PredictionForm() {
     if (!validation.valid) {
       setBatchErrors(validation.errors)
       setBatchRows([])
+      setBatchResult(null)
       return
     }
 
     try {
       const response = await predictBatch(file)
       setBatchRows(response.rows || [])
+      setBatchResult(response)
       setBatchErrors([])
     } catch (error) {
       if (error instanceof ApiError) {
@@ -110,6 +114,7 @@ export default function PredictionForm() {
         ])
       }
       setBatchRows([])
+      setBatchResult(null)
     }
   }
 
@@ -117,7 +122,7 @@ export default function PredictionForm() {
     <section className="page-section scope-app app-screen page-prediction">
       <div className="container">
         <header className="screen-intro">
-          <p className="eyebrow">King County · Decision Tree classifier</p>
+          <p className="eyebrow">King County · SVM (RBF) classifier</p>
           <h1>Classify an asking price</h1>
           <p className="lead">Check whether a house's asking price is attractive or too expensive relative to comparable houses.</p>
         </header>
@@ -142,7 +147,7 @@ export default function PredictionForm() {
             <section className="form-panel crop crop--sheet" aria-labelledby="property-form-title">
               <div className="panel-heading">
                 <h2 id="property-form-title">Property details</h2>
-                <p>Local mock response</p>
+                <p>Deployed model: SVM (RBF)</p>
               </div>
               <form id="property-inputs" onSubmit={handleSubmit} className="property-form">
               {Object.entries(groupedFields).map(([group, items]) => (
@@ -221,6 +226,16 @@ export default function PredictionForm() {
                     Echoed asking price: ${Number(input.price).toLocaleString()} USD
                   </p>
                   <p>The category compares the asking price with comparable houses, as defined by the project's target.</p>
+                  {result.warnings?.length ? (
+                    <div className="warning-box" role="status">
+                      <p className="warning-box__title">Model notice</p>
+                      <ul>
+                        {result.warnings.map((warning) => (
+                          <li key={warning}>{warning}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                   {result.mock && (
                     <span className="mock-badge">Mock response, not a model output</span>
                   )}
@@ -252,6 +267,17 @@ export default function PredictionForm() {
                   ))}
                 </div>
               ) : null}
+              {batchResult?.summary ? (
+                <p className="batch-summary" aria-live="polite">
+                  {batchResult.summary.rows} rows read, {batchResult.summary.predicted} classified,{' '}
+                  {batchResult.summary.failed} reported as invalid.
+                </p>
+              ) : null}
+              {batchResult?.ignored_columns?.length ? (
+                <p className="batch-note">
+                  Ignored columns: {batchResult.ignored_columns.join(', ')}.
+                </p>
+              ) : null}
               {batchRows.length ? (
                 <div className="batch-results" aria-label="Batch classifications">
                   {batchRows.map((row, index) => (
@@ -264,11 +290,25 @@ export default function PredictionForm() {
                         <ClassBadge classId={row.class_id} />
                       )}
                       {row.mock && <span className="mock-badge">Mock</span>}
+                      {row.warnings?.length ? (
+                        <span className="batch-warning">{row.warnings.join(' ')}</span>
+                      ) : null}
                     </div>
                   ))}
                 </div>
               ) : null}
-              <p className="batch-note">Batch responses also use the local mock provider.</p>
+              {batchResult?.download_url ? (
+                <div className="batch-actions">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => downloadResults(batchResult)}
+                  >
+                    Download results (CSV)
+                  </button>
+                </div>
+              ) : null}
+              <p className="batch-note">Rows are classified by the deployed SVM (RBF) model. A row with a missing or invalid price is reported on its own without blocking the others.</p>
             </section>
           </div>
         )}

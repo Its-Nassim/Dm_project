@@ -90,7 +90,7 @@ export default function House3D({ classIndex = 1, label = '' }) {
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true });
-    } catch (e) {
+    } catch {
       el.textContent = '3D view is not available on this device.';
       return undefined;
     }

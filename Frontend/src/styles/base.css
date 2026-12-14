@@ -629,14 +629,6 @@ main {
   height: 1px;
 }
 
-.batch-row {
-  display: flex;
-  gap: var(--space-md);
-  align-items: center;
-  padding: var(--space-sm) 0;
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-}
-
 .error-text {
   color: var(--color-error);
   font-size: var(--text-sm);
@@ -1046,6 +1038,31 @@ input[type="radio"] {
   font-size: var(--text-sm);
 }
 
+.warning-box {
+  display: grid;
+  gap: var(--space-2xs);
+  margin-top: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-hi);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+}
+
+.warning-box__title {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.warning-box ul {
+  display: grid;
+  gap: var(--space-3xs);
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--color-ink-2);
+}
+
 .result-panel {
   display: grid;
   align-content: start;
@@ -1092,9 +1109,9 @@ input[type="radio"] {
   color: var(--color-ink-2);
 }
 
-/* Analytics: the intro and the content sit on the same 12-column grid as Home. The title takes
- * columns 1-7, the line of text starts at column 8 on the title's baseline, and the empty state
- * is a sheet in columns 1-7, the place the figures will take. */
+/* Analytics: the intro and the figures sit on the same 12-column grid as Home. The title takes
+ * columns 1-7, the line of text starts at column 8 on the title's baseline; the four key figures
+ * span the full width, then two sheets per row. */
 .page-analytics .analytics-intro {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gap-columns);
@@ -1112,25 +1129,155 @@ input[type="radio"] {
   max-width: 32ch;
 }
 
+.analytics-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-columns);
+  margin: var(--space-xl) 0 var(--space-lg);
+  padding-block: var(--space-md);
+  border-block: var(--rule-hair) solid var(--color-ink);
+}
+
+.analytics-kpi dt {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.analytics-kpi dd {
+  margin: var(--space-2xs) 0 0;
+  font: var(--display-weight) var(--text-2xl)/1.1 var(--font-display);
+  letter-spacing: var(--tracking-title);
+  font-variant-numeric: tabular-nums;
+}
+
 .page-analytics .analytics-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap-columns);
+  gap: var(--space-lg) var(--gap-columns);
 }
 
 .page-analytics .analytics-grid .proof-sheet {
-  grid-column: 1 / span 7;
   justify-self: stretch;
   max-width: none;
+  padding: var(--space-xl);
 }
 
-/* The sheet already has its crop marks and shadow, so the heading is closed by a rule under it
- * (as on the Home sheet) instead of carrying a second one above. */
-.page-analytics .proof-sheet.empty-panel h2 {
-  max-width: none;
-  padding: 0 0 var(--space-md);
-  border-top: 0;
-  border-bottom: var(--rule-hair) solid var(--color-ink);
+.page-analytics .analytics-grid > :nth-child(odd) {
+  grid-column: 1 / span 7;
+}
+
+.page-analytics .analytics-grid > :nth-child(even) {
+  grid-column: 8 / -1;
+}
+
+.analytics-class-list,
+.analytics-histogram {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analytics-class-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-2xs);
+}
+
+.analytics-value {
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.analytics-bar-track {
+  display: block;
+  height: 6px;
+  background: var(--color-paper-3);
+}
+
+.analytics-bar {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}
+
+.analytics-meta {
+  margin-top: var(--space-2xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-note {
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.analytics-histogram li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.analytics-histogram__label {
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.analytics-histogram .analytics-value {
+  text-align: right;
+}
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-table th,
+.analytics-table td {
+  padding: var(--space-xs) var(--space-2xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  text-align: right;
+}
+
+.analytics-table thead th {
+  color: var(--color-muted);
+  font-weight: 500;
+  border-bottom-color: var(--color-ink);
+}
+
+.analytics-table th:first-child,
+.analytics-table td:first-child {
+  text-align: left;
+}
+
+.analytics-table tbody th {
+  font-weight: 500;
+}
+
+.analytics-copy {
+  display: grid;
+  gap: var(--space-sm);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.analytics-copy code {
+  font-size: 0.9em;
 }
 
 @media (max-width: 60rem) {
@@ -1140,13 +1287,31 @@ input[type="radio"] {
   }
 
   .page-analytics .analytics-intro h1,
-  .page-analytics .analytics-intro .lead,
-  .page-analytics .analytics-grid .proof-sheet {
+  .page-analytics .analytics-intro .lead {
     grid-column: auto;
+  }
+
+  .analytics-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .page-analytics .analytics-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-analytics .analytics-grid > :nth-child(odd),
+  .page-analytics .analytics-grid > :nth-child(even) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 40rem) {
+  .analytics-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .analytics-histogram li {
+    grid-template-columns: 5.5rem minmax(0, 1fr) 3rem;
   }
 }
 
@@ -1267,11 +1432,32 @@ input[type="radio"] {
 .batch-row {
   min-height: 44px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm);
+  gap: var(--space-2xs) var(--space-sm);
+  padding-block: var(--space-2xs);
   border-bottom: var(--rule-hair) solid var(--color-rule);
   font-size: var(--text-sm);
+}
+
+.batch-row > .batch-warning {
+  flex-basis: 100%;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: normal;
+}
+
+.batch-summary {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
 }
 
 .info-layout {

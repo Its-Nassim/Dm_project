@@ -20,6 +20,27 @@ export class ApiError extends Error {
   }
 }
 
+async function errorFromResponse(response, fallbackMessage) {
+  const text = await response.text()
+  let body
+  try {
+    body = JSON.parse(text)
+  } catch {
+    body = null
+  }
+  const detail = body && typeof body === 'object' ? body.error || body.message : null
+  const firstChar = text.trimStart()[0]
+  const looksLikeMarkup = firstChar === '<' || firstChar === '{' || firstChar === '['
+  const message = detail || (looksLikeMarkup ? fallbackMessage : text) || fallbackMessage
+  return new ApiError({
+    kind: response.status === 400 ? 'validation' : 'server',
+    status: response.status,
+    message,
+    fieldErrors: body ? body.fields || body.errors : undefined,
+    raw: text,
+  })
+}
+
 export function normalizePrediction(raw) {
   if (!raw) return null
 
@@ -79,34 +100,8 @@ export async function predictSingle(payload) {
     })
     clearTimeout(timeout)
 
-    if (response.status === 400) {
-      const text = await response.text()
-      try {
-        const json = JSON.parse(text)
-        throw new ApiError({
-          kind: 'validation',
-          status: 400,
-          message: json.error || json.message || 'Validation error',
-          fieldErrors: json.fields || json.errors,
-          raw: text,
-        })
-      } catch {
-        throw new ApiError({
-          kind: 'validation',
-          status: 400,
-          message: text,
-          raw: text,
-        })
-      }
-    }
-
     if (!response.ok) {
-      throw new ApiError({
-        kind: 'server',
-        status: response.status,
-        message: `The server returned an error (HTTP ${response.status})`,
-        raw: await response.text(),
-      })
+      throw await errorFromResponse(response, `The server returned an error (HTTP ${response.status})`)
     }
 
     return response.json()
@@ -144,34 +139,8 @@ export async function predictBatch(file) {
     })
     clearTimeout(timeout)
 
-    if (response.status === 400) {
-      const text = await response.text()
-      try {
-        const json = JSON.parse(text)
-        throw new ApiError({
-          kind: 'validation',
-          status: 400,
-          message: json.error || json.message || 'Validation error',
-          fieldErrors: json.fields || json.errors,
-          raw: text,
-        })
-      } catch {
-        throw new ApiError({
-          kind: 'validation',
-          status: 400,
-          message: text,
-          raw: text,
-        })
-      }
-    }
-
     if (!response.ok) {
-      throw new ApiError({
-        kind: 'server',
-        status: response.status,
-        message: `The server returned an error (HTTP ${response.status})`,
-        raw: await response.text(),
-      })
+      throw await errorFromResponse(response, `The server returned an error (HTTP ${response.status})`)
     }
 
     return response.json()

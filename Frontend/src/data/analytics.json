@@ -1,0 +1,185 @@
+{
+  "source": {
+    "clean": "Data_Cleaning/data/processed/house_clean.csv",
+    "labels": "Target_creation/data/labeled/house_labeled.csv"
+  },
+  "rows": 21428,
+  "zipcodes": 70,
+  "price": {
+    "min": 75000.0,
+    "median": 450000.0,
+    "mean": 541652.32,
+    "max": 7700000.0
+  },
+  "price_per_sqft": {
+    "median": 245.23,
+    "mean": 264.72
+  },
+  "waterfront_share": 0.0076,
+  "renovated_share": 0.0425,
+  "classes": [
+    {
+      "id": 0,
+      "label": "Cheaper than average",
+      "count": 4076,
+      "share": 0.1902,
+      "median_price": 365000.0,
+      "median_price_per_sqft": 188.65
+    },
+    {
+      "id": 1,
+      "label": "Reasonable price",
+      "count": 12559,
+      "share": 0.5861,
+      "median_price": 452950.0,
+      "median_price_per_sqft": 240.74
+    },
+    {
+      "id": 2,
+      "label": "Over priced",
+      "count": 3426,
+      "share": 0.1599,
+      "median_price": 535000.0,
+      "median_price_per_sqft": 314.72
+    },
+    {
+      "id": 3,
+      "label": "Too over priced",
+      "count": 1367,
+      "share": 0.0638,
+      "median_price": 665000.0,
+      "median_price_per_sqft": 432.26
+    }
+  ],
+  "price_histogram": [
+    {
+      "from": 0,
+      "to": 200000,
+      "count": 730
+    },
+    {
+      "from": 200000,
+      "to": 300000,
+      "count": 3606
+    },
+    {
+      "from": 300000,
+      "to": 400000,
+      "count": 4223
+    },
+    {
+      "from": 400000,
+      "to": 500000,
+      "count": 3697
+    },
+    {
+      "from": 500000,
+      "to": 650000,
+      "count": 3867
+    },
+    {
+      "from": 650000,
+      "to": 800000,
+      "count": 2316
+    },
+    {
+      "from": 800000,
+      "to": 1000000,
+      "count": 1505
+    },
+    {
+      "from": 1000000,
+      "to": 1500000,
+      "count": 954
+    },
+    {
+      "from": 1500000,
+      "to": 2000000,
+      "count": 325
+    },
+    {
+      "from": 2000000,
+      "to": 3000000,
+      "count": 155
+    },
+    {
+      "from": 3000000,
+      "to": 8000000,
+      "count": 50
+    }
+  ],
+  "zipcode_top": [
+    {
+      "zipcode": "98103",
+      "count": 599,
+      "median_price": 550000.0,
+      "median_price_per_sqft": 360.0
+    },
+    {
+      "zipcode": "98038",
+      "count": 587,
+      "median_price": 342500.0,
+      "median_price_per_sqft": 170.9
+    },
+    {
+      "zipcode": "98115",
+      "count": 576,
+      "median_price": 570000.0,
+      "median_price_per_sqft": 337.44
+    },
+    {
+      "zipcode": "98052",
+      "count": 571,
+      "median_price": 615000.0,
+      "median_price_per_sqft": 274.72
+    },
+    {
+      "zipcode": "98117",
+      "count": 548,
+      "median_price": 545000.0,
+      "median_price_per_sqft": 346.44
+    },
+    {
+      "zipcode": "98042",
+      "count": 547,
+      "median_price": 292500.0,
+      "median_price_per_sqft": 159.25
+    },
+    {
+      "zipcode": "98034",
+      "count": 543,
+      "median_price": 446000.0,
+      "median_price_per_sqft": 256.41
+    },
+    {
+      "zipcode": "98118",
+      "count": 499,
+      "median_price": 370000.0,
+      "median_price_per_sqft": 242.69
+    },
+    {
+      "zipcode": "98023",
+      "count": 492,
+      "median_price": 269000.0,
+      "median_price_per_sqft": 145.47
+    },
+    {
+      "zipcode": "98006",
+      "count": 490,
+      "median_price": 760184.5,
+      "median_price_per_sqft": 288.49
+    },
+    {
+      "zipcode": "98133",
+      "count": 484,
+      "median_price": 375000.0,
+      "median_price_per_sqft": 245.87
+    },
+    {
+      "zipcode": "98059",
+      "count": 465,
+      "median_price": 435000.0,
+      "median_price_per_sqft": 196.83
+    }
+  ]
+}

@@ -1,14 +1,5 @@
-import { VALID_COLUMNS } from './schema.js'
-
 export function validateHousingInput(input) {
   const errors = []
-
-  for (const key of VALID_COLUMNS) {
-    if (key === 'price') continue
-    if (input[key] === undefined || input[key] === '') {
-      continue
-    }
-  }
 
   if (!input.price || Number(input.price) <= 0) {
     errors.push('Price is required and must be greater than zero.')
@@ -17,14 +8,13 @@ export function validateHousingInput(input) {
   return { valid: errors.length === 0, errors }
 }
 
+// Row-level problems (a missing price, an unknown zip code, a value out of range) are reported
+// per row by the server, which still classifies every valid row of the file. The client only
+// rejects a file that has a header but no data rows.
 export function validateCsvRows(rows) {
-  const errors = []
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return { valid: false, errors: ['The CSV file has a header but no data rows.'] }
+  }
 
-  rows.forEach((row, index) => {
-    if (!row.price || Number(row.price) <= 0) {
-      errors.push(`Row ${index + 1}: missing or invalid price.`)
-    }
-  })
-
-  return { valid: errors.length === 0, errors }
+  return { valid: true, errors: [] }
 }

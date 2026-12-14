@@ -52,7 +52,7 @@ function describe(sel, metrics) {
 // Every number comes from getBoundingClientRect at the moment of the pointer event; nothing
 // is typed in. Redlines are drawn in viewport space, so they are redrawn on scroll.
 export default function MeasureSheet({ metrics, title, className = '', children }) {
-  const rootRef = useRef(null)
+  const [rootEl, setRootEl] = useState(null)
   const pointerRef = useRef(null)
   const [sel, setSel] = useState(null)
   const [, redraw] = useReducer((n) => n + 1, 0)
@@ -64,7 +64,7 @@ export default function MeasureSheet({ metrics, title, className = '', children 
   // underneath (the clear-space box, the headline...), and over nothing measurable it clears.
   const pick = useCallback(
     (target, source) => {
-      const root = rootRef.current
+      const root = rootEl
       if (!root) return
       if (!(target instanceof Element) || !root.contains(target)) {
         setSel((prev) => (prev && prev.source === 'pointer' ? null : prev))
@@ -82,7 +82,7 @@ export default function MeasureSheet({ metrics, title, className = '', children 
       }
       setSel(null)
     },
-    [metrics],
+    [metrics, rootEl],
   )
 
   const onPointerMove = (event) => {
@@ -132,7 +132,7 @@ export default function MeasureSheet({ metrics, title, className = '', children 
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) clear()
     })
-    if (rootRef.current) observer.observe(rootRef.current)
+    if (rootEl) observer.observe(rootEl)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
@@ -140,13 +140,13 @@ export default function MeasureSheet({ metrics, title, className = '', children 
       observer.disconnect()
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [pick, clear])
+  }, [pick, clear, rootEl])
 
   const readout = describe(sel, metrics) || idleText(coarse)
 
   return (
     <div
-      ref={rootRef}
+      ref={setRootEl}
       className={`measure-sheet ${className}`}
       onPointerMove={onPointerMove}
       onPointerDown={onPointerDown}
@@ -164,8 +164,8 @@ export default function MeasureSheet({ metrics, title, className = '', children 
         <span className="measure-head__readout">{readout}</span>
       </div>
       {children}
-      {sel && sel.el.isConnected
-        ? createPortal(<MeasureOverlay sel={sel} metrics={metrics} root={rootRef.current} />, document.body)
+      {sel && rootEl && sel.el.isConnected
+        ? createPortal(<MeasureOverlay sel={sel} metrics={metrics} root={rootEl} />, document.body)
         : null}
     </div>
   )

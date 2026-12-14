@@ -55,5 +55,7 @@ jobs:
         run: npm ci
       - name: Tester le site (M6)
         run: npm test
+      - name: Linter le site (M6)
+        run: npm run lint
       - name: Construire le site
         run: npm run build

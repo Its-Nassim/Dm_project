@@ -19,7 +19,7 @@ export default function Model() {
             <ul>
               <li>Class IDs and names follow the project’s four-class schema.</li>
               <li>The interface does not show price estimates or class thresholds.</li>
-              <li>Current responses come from a local mock provider.</li>
+              <li>Responses come from the deployed SVM (RBF) model served by the project’s Flask API.</li>
             </ul>
           </div>
           <div className="proof-sheet crop crop--sheet">
