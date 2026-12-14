@@ -197,3 +197,26 @@ def roc(predictions: pd.DataFrame) -> alt.Chart:
     chance = alt.Chart(pd.DataFrame({"x": [0, 1], "y": [0, 1]})).mark_line(
         color="#c2c2c2", strokeDash=[4, 4]).encode(x="x:Q", y="y:Q")
     return _style(chance + lines, 400)
+
+
+def contributions(values: dict[str, float]) -> alt.Chart:
+    """Effet de chaque groupe de variables : rouge vers « trop cher », bleu vers « moins cher »."""
+    data = pd.DataFrame({"Groupe": list(values), "Effet": list(values.values())})
+    data = data.reindex(data["Effet"].abs().sort_values(ascending=False).index)
+    # Texte préparé ici pour ne pas afficher « −0,00 »
+    data["Texte"] = [f"{v:+.2f}".replace(".", ",").replace("-", "−") if abs(v) >= 0.005 else "0"
+                     for v in data["Effet"]]
+    limit = max(1.0, float(data["Effet"].abs().max())) * 1.25
+    base = alt.Chart(data).encode(
+        y=alt.Y("Groupe:N", sort=None, title=None),
+        x=alt.X("Effet:Q", title="Effet sur le niveau de prix",
+                scale=alt.Scale(domain=[-limit, limit], nice=False),
+                axis=alt.Axis(format=".1f", tickCount=5)),
+        tooltip=["Groupe", alt.Tooltip("Effet:Q", format="+.2f")])
+    bars = base.mark_bar(size=18, cornerRadiusEnd=4).encode(
+        color=alt.condition("datum.Effet > 0", alt.value("#dc3c3d"), alt.value("#257de0")))
+    up = base.transform_filter("datum.Effet >= 0").mark_text(align="left", dx=5, color=INK).encode(
+        text="Texte:N")
+    down = base.transform_filter("datum.Effet < 0").mark_text(align="right", dx=-5, color=INK).encode(
+        text="Texte:N")
+    return _style(bars + up + down, 270)
