@@ -19,7 +19,8 @@ postal, taille proche.
 | +40 % et plus | Beaucoup trop cher |
 
 Le modèle, un SVM à noyau RBF, a appris cette règle sur 17 142 logements. Il retrouve la bonne classe
-pour 85 % des 4 286 logements de test.
+pour 85 % des 4 286 logements de test. Appliquée directement, la règle fait mieux dans un quartier
+connu : la page **Modèles** donne la comparaison.
 
 ### Comment elle explique et conseille
 - **Pourquoi cet avis ?** Les variables sont réunies en sept groupes. L'effet de chaque groupe est une

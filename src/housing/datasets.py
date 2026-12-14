@@ -70,7 +70,37 @@ def load_test_houses() -> pd.DataFrame:
     return houses.reset_index(drop=True).join(answers[["y_true", "y_pred"]])
 
 
-def load_generalisation() -> pd.DataFrame | None:
-    """Résultats de experiments/grouped_zipcode_cv.py, s'ils existent."""
-    path = EXTRA_RESULTS / "grouped_zipcode_summary.csv"
-    return pd.read_csv(path) if path.exists() else None
+def load_roc(label: str) -> pd.DataFrame:
+    """Courbes ROC d'un modèle (experiments/roc_all_models.py)."""
+    curves = pd.read_csv(EXTRA_RESULTS / "roc_curves.csv")
+    return curves[curves["modele"] == label]
+
+
+def load_rule_comparison() -> pd.DataFrame:
+    """Exactitude sur le test sans et avec le rapport au prix du quartier, formule comprise."""
+    scores = _rule_scores("codes postaux connus").pivot(index="Modèle", columns="variables",
+                                                        values="test_accuracy")
+    scores["avec rapport"] = scores["avec rapport"].fillna(scores["rapport"])
+    return scores.loc[["Formule seule", *(m for m in MODELS if m != "Zero-R")],
+                      ["sans rapport", "avec rapport"]]
+
+
+def load_generalisation() -> pd.DataFrame:
+    """F1 macro (5 plis) dans un quartier connu ou inconnu, pour les modèles livrés par M4."""
+    zero_r = pd.read_csv(EXTRA_RESULTS / "grouped_zipcode_summary.csv")
+    zero_r = zero_r[zero_r["modele"] == "Zero-R"].set_index("protocole")["f1_macro_mean"]
+    table = pd.DataFrame({column: _rule_scores(protocol).query("variables != 'avec rapport'")
+                         .set_index("Modèle")["cv_f1_macro_mean"]
+                          for column, protocol in (("Quartier connu", "codes postaux connus"),
+                                                   ("Quartier inconnu", "codes postaux inconnus"))})
+    table.loc["Zero-R"] = zero_r.loc[["codes postaux connus", "codes postaux inconnus"]].to_numpy()
+    return table.sort_values("Quartier inconnu", ascending=False)
+
+
+def _rule_scores(protocol: str) -> pd.DataFrame:
+    """Résultats de experiments/rule_baseline.py, avec les noms affichés par l'application."""
+    names = {"SVM": "SVM (RBF)", "Decision Tree": "Arbre de décision", "Random Forest": "Forêt aléatoire",
+             "KNN": "K-NN", "GaussianNB": "Bayes gaussien"}
+    scores = pd.read_csv(EXTRA_RESULTS / "rule_baseline.csv")
+    return (scores[scores["protocole"] == protocol].replace({"modele": names})
+            .rename(columns={"modele": "Modèle"}))
