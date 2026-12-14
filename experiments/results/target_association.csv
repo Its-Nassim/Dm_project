@@ -1,0 +1,12 @@
+variable,test,statistique,p,mesure,effet,attendu_min,p_holm,p_bh,lecture
+Bord de l'eau,Khi-deux,1686.73,0,V de Cramér,0.280564,10.3986,0,0,faible
+Rénové,Khi-deux,167.557,4.28653e-36,V de Cramér,0.0884281,58.0535,1.71461e-35,5.89398e-36,négligeable
+Sous-sol,Khi-deux,434.467,7.56188e-94,V de Cramér,0.142393,537.154,6.0495e-93,2.07952e-93,faible
+Note de la vue,Kendall,0.183558,9.37749e-185,tau-b de Kendall,0.183558,,9.37749e-184,5.15762e-184,faible
+État général,Kendall,0.0685631,4.13545e-28,tau-b de Kendall,0.0685631,,1.24064e-27,5.05444e-28,négligeable
+Note de construction,Kendall,0.097901,3.62469e-62,tau-b de Kendall,0.097901,,2.17481e-61,6.64526e-62,négligeable
+Salles de bain,Kendall,-0.0324033,7.21582e-09,tau-b de Kendall,-0.0324033,,1.44316e-08,7.93741e-09,négligeable
+Chambres,Kendall,-0.118132,2.39992e-86,tau-b de Kendall,-0.118132,,1.67995e-85,5.27983e-86,faible
+Étages,Kendall,-0.0289148,2.58556e-06,tau-b de Kendall,-0.0289148,,2.58556e-06,2.58556e-06,négligeable
+Année de construction,Kruskal-Wallis,813.831,4.33147e-176,epsilon²,0.0378468,,3.89833e-175,1.58821e-175,faible
+Surface du terrain,Kruskal-Wallis,218.808,3.63339e-47,epsilon²,0.0100732,,1.8167e-46,5.70962e-47,faible
