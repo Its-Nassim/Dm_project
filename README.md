@@ -12,7 +12,8 @@ prix raisonnable, trop cher, beaucoup trop cher.
 
 ## Installation
 
-Python 3.14 est conseillé : c'est la version qui a servi à entraîner le modèle.
+**Python 3.12 au minimum** : numpy et scipy ne s'installent pas sur une version plus ancienne. Python 3.14 est
+conseillé, car il a servi à entraîner le modèle. GitHub lance les tests sur ces deux versions.
 
 ```bash
 git clone https://github.com/Its-Nassim/Dm_project.git
@@ -70,6 +71,17 @@ Trois expériences complémentaires précisent ces résultats
 - **Cohérence avec le prix.** Pour 2 % des logements testés (20 sur 1 000), la classe prédite recule à un
   moment alors que le prix monte. L'application le signale.
 
+Des tests statistiques portent aussi sur la classe de prix
+([notebook](notebooks/tests_statistiques_cible.ipynb)). Ils utilisent les onze variables qui n'entrent pas dans
+la règle, avec une correction des tests multiples (Holm et Benjamini-Hochberg) :
+
+- **Liens faibles.** Les onze variables sont liées à la classe, mais l'effet est faible ou négligeable. La
+  comparaison au quartier et à la taille retire donc l'essentiel.
+- **Une exception.** Au bord de l'eau, 85 % des logements sont « beaucoup trop chers », contre 6 % des autres
+  (khi-deux, V de Cramér = 0,28).
+- **Rénovation.** Un logement rénové est plus souvent jugé trop cher dans 18 codes postaux sur 56. Il en reste
+  7 après la correction de Benjamini-Hochberg.
+
 Les explications et les conseils ont aussi été contrôlés sur 300 logements de test :
 
 - **Explications.** Le prix, la surface et le quartier portent 95 % des effets. Ce sont les variables qui
@@ -87,20 +99,27 @@ Les explications et les conseils ont aussi été contrôlés sur 300 logements d
 
 ## Équipe
 
-| Code | Rôle | Dossier |
-|---|---|---|
-| RSD01 | M1 — données et analyse exploratoire | [`Data_Cleaning/`](Data_Cleaning) |
-| IASD18 | M2 — création de la cible | [`Target_creation/`](Target_creation) |
-| IASD10 (leader) | M3 — prétraitement et évaluation | [`m3-preprocessing/`](m3-preprocessing) |
-| RSD15 | M4 — modélisation et comparaison ; application Streamlit et expériences complémentaires | [`m4-decision-tree/`](m4-decision-tree), [`src/`](src), [`experiments/`](experiments) |
-| CS11 | M5 — serveur Flask | branche [`m5-backend`](https://github.com/Its-Nassim/Dm_project/tree/m5-backend) |
-| IASD20 | M6 — interface web React | [`Frontend/`](Frontend) |
+| Code | Compte GitHub | Rôle | Dossier |
+|---|---|---|---|
+| RSD01 | [alibayarassou](https://github.com/alibayarassou) | M1 — données et analyse exploratoire | [`Data_Cleaning/`](Data_Cleaning) |
+| IASD18 | [mezhoudkarim08-create](https://github.com/mezhoudkarim08-create) | M2 — création de la cible | [`Target_creation/`](Target_creation) |
+| IASD10 (leader) | [Its-Nassim](https://github.com/Its-Nassim) | M3 — prétraitement et évaluation | [`m3-preprocessing/`](m3-preprocessing) |
+| RSD15 | [pavixo](https://github.com/pavixo) | M4 — modélisation et comparaison ; application Streamlit et expériences complémentaires | [`m4-decision-tree/`](m4-decision-tree), [`src/`](src), [`experiments/`](experiments) |
+| CS11 | [anrayen](https://github.com/anrayen) | M5 — serveur Flask | branche [`m5-backend`](https://github.com/Its-Nassim/Dm_project/tree/m5-backend) |
+| IASD20 | [Oukrif1001](https://github.com/Oukrif1001) | M6 — interface web React | [`Frontend/`](Frontend) |
+
+Une partie des commits personnels se trouve dans les branches des modules :
+[`m2-target-creation`](https://github.com/Its-Nassim/Dm_project/commits/m2-target-creation),
+[`m3-preprocessing`](https://github.com/Its-Nassim/Dm_project/commits/m3-preprocessing),
+[`m5-backend`](https://github.com/Its-Nassim/Dm_project/commits/m5-backend),
+[`m6-frontend`](https://github.com/Its-Nassim/Dm_project/commits/m6-frontend) et
+[`Merging-Branch`](https://github.com/Its-Nassim/Dm_project/commits/Merging-Branch).
 
 ## Organisation du dépôt
 
 ```
 data/            table des prix médians utilisée par l'application, index des jeux de données
-notebooks/       expériences complémentaires, index des notebooks des modules
+notebooks/       expériences complémentaires, tests statistiques, index des notebooks des modules
 src/             application Streamlit (app.py) et paquet housing
 docs/            rapport PDF et figures
 experiments/     scripts des expériences complémentaires et leurs résultats
@@ -118,6 +137,7 @@ python experiments/grouped_zipcode_cv.py      # quartiers inconnus
 python experiments/svm_extended_grid.py       # grille étendue du SVM, une dizaine de minutes
 python experiments/price_monotonicity.py      # cohérence avec le prix, quelques minutes
 python experiments/advice_summary.py          # contrôle des explications et des limites de prix
+python experiments/target_tests.py            # tests statistiques sur la classe de prix
 python experiments/plot_results.py            # figures des expériences dans docs/figures/
 ```
 
