@@ -78,8 +78,45 @@ def plot_svm_grid():
     return fig
 
 
+def plot_rule_baseline():
+    """F1 macro des modeles sans et avec le rapport au prix du quartier, compare a la formule."""
+    data = pd.read_csv(RESULTS / "rule_baseline.csv")
+    names = {"SVM": "SVM (RBF)", "Decision Tree": "Arbre élagué", "Random Forest": "Forêt aléatoire",
+             "KNN": "K-NN", "GaussianNB": "Bayes gaussien"}
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.9), sharey=True, sharex=True)
+    for ax, protocol in zip(axes, ("codes postaux connus", "codes postaux inconnus")):
+        rows = data[data["protocole"] == protocol].set_index(["modele", "variables"])["cv_f1_macro_mean"]
+        rule = rows["Formule seule", "rapport"]
+        ax.axvline(rule, color=INK, lw=1.5, ls="--", zorder=1)
+        ax.annotate(f"formule seule : {rule:.2f}".replace(".", ","), (rule, -0.62), (0, 0),
+                    textcoords="offset points", ha="right" if rule > 0.6 else "center",
+                    va="bottom", color=INK, fontsize=10)
+        for y, name in enumerate(names):
+            without, with_ratio = rows[name, "sans rapport"], rows[name, "avec rapport"]
+            ax.plot([without, with_ratio], [y, y], color="#c2c2c2", lw=3, zorder=2, solid_capstyle="round")
+            ax.scatter(without, y, s=60, color=ORANGE, edgecolor="white", lw=1.5, zorder=4,
+                       label="sans le rapport" if y == 0 else None)
+            ax.scatter(with_ratio, y, s=170, color=BLUE, edgecolor="white", lw=1.5, zorder=3,
+                       label="avec le rapport" if y == 0 else None)
+        ax.set_title(protocol.capitalize(), loc="left", color=INK, fontsize=11.5, pad=14)
+        ax.set_xlabel("F1 macro (moyenne de 5 plis)", color=MUTED)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.spines["bottom"].set_color("#c2c2c2")
+        ax.grid(axis="x", color="#e7e7e7", lw=0.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(colors=MUTED, length=0)
+        ax.xaxis.set_major_formatter(lambda value, _: f"{value:.1f}".replace(".", ","))
+    axes[0].set_yticks(range(len(names)), list(names.values()), fontsize=11, color=INK)
+    axes[0].set_ylim(len(names) - 0.5, -0.65)
+    axes[0].set_xlim(0.25, 1)
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, ncols=2, loc="lower center")
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    return fig
+
+
 if __name__ == "__main__":
     FIGURES.mkdir(parents=True, exist_ok=True)
-    for name, plot in [("codes_postaux_inconnus", plot_zipcodes), ("svm_grille_etendue", plot_svm_grid)]:
+    for name, plot in [("codes_postaux_inconnus", plot_zipcodes), ("svm_grille_etendue", plot_svm_grid),
+                       ("formule_et_modeles", plot_rule_baseline)]:
         plot().savefig(FIGURES / f"{name}.png", dpi=180)
         print(f"docs/figures/{name}.png")

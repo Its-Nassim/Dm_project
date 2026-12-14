@@ -61,15 +61,22 @@ Jeu de test : 4 286 logements jamais vus pendant l'apprentissage.
 
 Le SVM dépasse chaque concurrent de façon significative (test de McNemar, p < 10⁻¹⁰⁰).
 
-Trois expériences complémentaires précisent ces résultats
+Quatre expériences complémentaires précisent ces résultats
 ([notebook](notebooks/experiences_complementaires.ipynb)) :
 
-- **Quartiers inconnus.** Sur des codes postaux absents de l'apprentissage, le F1 macro du SVM tombe de
-  0,803 à 0,393. L'arbre élagué résiste mieux (0,500).
+- **Comparaison avec la formule.** La classe se calcule aussi sans apprentissage automatique : prix au pied carré
+  divisé par la médiane du quartier. Avec des médianes calculées sur l'apprentissage seulement, cette formule
+  atteint 95,7 % d'exactitude, donc mieux que le SVM. Si l'on donne ce rapport aux modèles, un simple arbre
+  atteint 95,9 % : il égale la formule, sans la dépasser.
+- **Quartiers inconnus.** Sur des codes postaux absents de l'apprentissage, la formule n'a plus de médiane
+  locale et son F1 macro tombe de 0,932 à 0,347. Le SVM tombe de 0,803 à 0,393. La forêt aléatoire (0,537) et
+  l'arbre élagué (0,500) résistent mieux, sans être fiables pour autant.
 - **Réglage du SVM.** Avec C = 1 000 au lieu de 100, l'exactitude sur le test passe de 85,2 % à 86,5 %.
   Le modèle exporté garde pour l'instant C = 100.
 - **Cohérence avec le prix.** Pour 2 % des logements testés (20 sur 1 000), la classe prédite recule à un
   moment alors que le prix monte. L'application le signale.
+
+![F1 macro des modèles, comparé à la formule](docs/figures/formule_et_modeles.png)
 
 Des tests statistiques portent aussi sur la classe de prix
 ([notebook](notebooks/tests_statistiques_cible.ipynb)). Ils utilisent les onze variables qui n'entrent pas dans
@@ -92,7 +99,8 @@ Les explications et les conseils ont aussi été contrôlés sur 300 logements d
 ## Limites
 
 - La classe est calculée à partir du prix, de la surface et du code postal, qui sont aussi des entrées du
-  modèle. Le score mesure donc la capacité à retrouver cette règle, pas la vraie valeur d'un bien.
+  modèle. Le score mesure donc la capacité à retrouver cette règle, pas la vraie valeur d'un bien. Dans un
+  quartier connu, la formule seule est plus exacte que le SVM.
 - La règle ignore la qualité du logement : au bord de l'eau, 85 % des logements sont classés « beaucoup
   trop cher ».
 - Les ventes datent de mai 2014 à mai 2015, dans un seul comté.
@@ -136,6 +144,7 @@ python scripts/build_peer_reference.py        # table des prix médians
 python experiments/grouped_zipcode_cv.py      # quartiers inconnus
 python experiments/svm_extended_grid.py       # grille étendue du SVM, une dizaine de minutes
 python experiments/price_monotonicity.py      # cohérence avec le prix, quelques minutes
+python experiments/rule_baseline.py           # modèles comparés à la formule, environ cinq minutes
 python experiments/advice_summary.py          # contrôle des explications et des limites de prix
 python experiments/target_tests.py            # tests statistiques sur la classe de prix
 python experiments/plot_results.py            # figures des expériences dans docs/figures/
