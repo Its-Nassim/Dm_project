@@ -1,0 +1,7 @@
+protocole,modele,accuracy_mean,accuracy_std,f1_macro_mean,f1_macro_std,balanced_accuracy_mean,balanced_accuracy_std
+codes postaux connus,SVM,0.84961,0.00592,0.80295,0.0084,0.77063,0.01002
+codes postaux connus,Arbre elague,0.67075,0.01113,0.58392,0.01241,0.56682,0.00983
+codes postaux connus,Zero-R,0.5861,7e-05,0.18476,1e-05,0.25,0.0
+codes postaux inconnus,SVM,0.41672,0.05556,0.3933,0.04908,0.467,0.04483
+codes postaux inconnus,Arbre elague,0.61214,0.01184,0.50021,0.01574,0.48868,0.01464
+codes postaux inconnus,Zero-R,0.58603,0.02016,0.18471,0.00404,0.25,0.0

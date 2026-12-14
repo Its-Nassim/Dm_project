@@ -1,0 +1,16 @@
+# Application et expériences complémentaires (Python 3.14)
+# Versions de m4-decision-tree/model/house_model.joblib (modèle : numpy 2.5.5 ; tests : 2.5.3)
+scikit-learn==1.9.1
+pandas==3.0.6
+numpy>=2.5.3,<2.6
+scipy==1.18.1
+joblib==1.6.0
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Interface
+streamlit==1.68.0
+altair==6.4.0
+
+# Tests
+pytest==9.2.0
