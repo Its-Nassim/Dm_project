@@ -36,7 +36,7 @@ aucun entraînement n'est nécessaire.
 | — *Négocier* | Limite de prix raisonnable pour l'acheteur ou le vendeur, et cinq ventes comparables |
 | **Carte** | Les 21 428 ventes à leur emplacement réel, ou les 70 codes postaux ; un clic ouvre l'analyse du logement |
 | **Exploration** | Statistiques descriptives, données manquantes, distributions, fréquences, corrélations et filtres |
-| **Modèles** | Comparaison des six familles, matrices de confusion, courbes ROC, comportement dans un quartier inconnu |
+| **Modèles** | Comparaison des six familles et de la formule, matrice de confusion et courbes ROC de chaque modèle, comportement dans un quartier inconnu |
 | **Jeu** | Dix logements de test à classer, contre le SVM et Zero-R |
 | **À propos** | Méthode, limites et sources |
 
@@ -59,7 +59,9 @@ Jeu de test : 4 286 logements jamais vus pendant l'apprentissage.
 | Bayes gaussien | 0,598 | 0,345 | 0,709 | 0,275 |
 | Zero-R (référence) | 0,586 | 0,185 | 0,500 | 0,000 |
 
-Le SVM dépasse chaque concurrent de façon significative (test de McNemar, p < 10⁻¹⁰⁰).
+Le SVM dépasse chaque concurrent de façon significative (test de McNemar, p < 10⁻¹⁰⁰). Le détail par classe est
+dans les [matrices de confusion](docs/figures/matrices_confusion.png) et les
+[courbes ROC](docs/figures/courbes_roc.png) des six familles.
 
 Quatre expériences complémentaires précisent ces résultats
 ([notebook](notebooks/experiences_complementaires.ipynb)) :
@@ -145,6 +147,7 @@ python experiments/grouped_zipcode_cv.py      # quartiers inconnus
 python experiments/svm_extended_grid.py       # grille étendue du SVM, une dizaine de minutes
 python experiments/price_monotonicity.py      # cohérence avec le prix, quelques minutes
 python experiments/rule_baseline.py           # modèles comparés à la formule, environ cinq minutes
+python experiments/roc_all_models.py          # courbes ROC des six familles, moins d'une minute
 python experiments/advice_summary.py          # contrôle des explications et des limites de prix
 python experiments/target_tests.py            # tests statistiques sur la classe de prix
 python experiments/plot_results.py            # figures des expériences dans docs/figures/
