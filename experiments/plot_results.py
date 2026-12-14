@@ -173,10 +173,63 @@ def plot_roc():
     return fig
 
 
+def plot_forest_search():
+    """F1 macro de chaque forêt testée, selon la part des colonnes examinées à chaque nœud."""
+    data = pd.read_csv(RESULTS / "forest_extended_search.csv")
+    best = pd.read_csv(RESULTS / "forest_extended_best.csv").set_index("modele")["cv_f1"]
+    share = data["max_features"].replace("sqrt", 9 / 84).astype(float) * 100  # 9 colonnes sur 84
+    fig, ax = plt.subplots(figsize=(7, 3.9))
+    for weighted, color, label, shift in [(True, BLUE, "classes pondérées", -0.8),
+                                          (False, ORANGE, "sans pondération", 0.8)]:
+        kept = data["class_weight"].notna() == weighted
+        ax.scatter(share[kept] + shift, data.loc[kept, "cv_f1_mean"], s=56, color=color,
+                   edgecolor="white", lw=1, label=label, zorder=3)
+    for name, text in [("Forêt de M4", "forêt de M4"), ("SVM livré", "SVM livré")]:
+        ax.axhline(best[name], color=INK, lw=1.3, ls="--", zorder=1)
+        ax.text(70, best[name] + 0.007, f"{text} : {_fr(best[name])}", ha="center", color=INK, fontsize=10)
+    ax.set_xlim(0, 104)
+    ax.set_ylim(0.46, 0.85)
+    ax.set_xlabel("Colonnes examinées à chaque nœud (%)", color=MUTED)
+    ax.set_ylabel("F1 macro (5 plis)", color=MUTED)
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, 0.84))
+    _clean(ax)
+    fig.tight_layout()
+    return fig
+
+
+def plot_reliability():
+    """Probabilité annoncée par le SVM et part réelle de bonnes réponses."""
+    data = pd.read_csv(RESULTS / "probability_bands.csv")
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.5, 4.1))
+    left.plot([0.25, 1], [0.25, 1], color="#c2c2c2", lw=1.2, ls="--")
+    left.text(0.88, 0.75, "fiabilité parfaite", color=MUTED, fontsize=9.5, rotation=31, ha="center")
+    for k, (protocol, color) in enumerate([("codes postaux connus", BLUE), ("codes postaux inconnus", ORANGE)]):
+        rows = data[data["protocole"] == protocol].reset_index(drop=True)
+        left.plot(rows["annonce"], rows["reel"], color=color, lw=2, marker="o", ms=7,
+                  markeredgecolor="white", label=protocol.capitalize())
+        right.bar(rows.index + (k - 0.5) * 0.39, rows["n"] / rows["n"].sum(), 0.37, color=color)
+    left.set_xlabel("Probabilité annoncée (moyenne de la tranche)", color=MUTED)
+    left.set_ylabel("Part réelle de bonnes réponses", color=MUTED)
+    left.set_xlim(0.4, 1)
+    left.set_ylim(0.2, 1)
+    left.xaxis.set_major_formatter(lambda value, _: f"{value * 100:.0f} %")
+    right.set_xticks(range(6), ["< 50", "50–60", "60–70", "70–80", "80–90", "> 90"], color=INK)
+    right.set_xlabel("Probabilité annoncée (%)", color=MUTED)
+    right.set_ylabel("Part des logements", color=MUTED)
+    for ax in (left, right):
+        _clean(ax)
+        ax.yaxis.set_major_formatter(lambda value, _: f"{value * 100:.0f} %")
+    fig.legend(*left.get_legend_handles_labels(), frameon=False, ncols=2, loc="lower center")
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    return fig
+
+
 if __name__ == "__main__":
     FIGURES.mkdir(parents=True, exist_ok=True)
     for name, plot in [("codes_postaux_inconnus", plot_zipcodes), ("svm_grille_etendue", plot_svm_grid),
                        ("formule_et_modeles", plot_rule_baseline),
-                       ("matrices_confusion", plot_confusions), ("courbes_roc", plot_roc)]:
+                       ("matrices_confusion", plot_confusions), ("courbes_roc", plot_roc),
+                       ("foret_recherche_elargie", plot_forest_search),
+                       ("fiabilite_probabilites", plot_reliability)]:
         plot().savefig(FIGURES / f"{name}.png", dpi=180)
         print(f"docs/figures/{name}.png")
