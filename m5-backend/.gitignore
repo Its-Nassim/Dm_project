@@ -1,0 +1,5 @@
+# Modeles exportes par scripts/export_models.py (reconstruits en quelques secondes)
+models/
+logs/
+__pycache__/
+.pytest_cache/
