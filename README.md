@@ -111,5 +111,17 @@ L'entraînement des six modèles est décrit dans [`m4-decision-tree/README.md`]
 ## Utilisation de l'IA
 
 L'application Streamlit, les expériences complémentaires, leurs tests, ce README et le rapport ont été réalisés
-avec l'aide de Claude (Claude Code). L'historique git du frontend (M6) indique aussi GitHub Copilot et Devin
-comme coauteurs de certains commits. Aucun modèle de langage n'intervient dans les prédictions.
+avec l'aide de Claude (Claude Code).
+
+Outils déclarés par l'équipe pour les modules :
+
+| Module | Outil |
+|---|---|
+| M1 | ChatGPT |
+| M2 | Claude |
+| M3 | Claude |
+| M4 | Claude |
+| M5 | ChatGPT |
+| M6 | Claude ; l'historique git indique aussi GitHub Copilot et Devin comme coauteurs de certains commits |
+
+Aucun modèle de langage n'intervient dans les prédictions.
