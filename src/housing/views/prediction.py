@@ -6,28 +6,43 @@ import pandas as pd
 import streamlit as st
 
 from .. import charts, state
+from . import advice
 from ..config import CLASS_NAMES, SQFT_TO_M2
 
 ICONS = {0: "↓", 1: "✓", 2: "↑", 3: "⇈"}
 
 
-def _apply_example() -> None:
-    """Recopie l'exemple choisi dans les champs du formulaire."""
-    row = state.examples().iloc[st.session_state["example"]]
-    for name, value in row.drop("price_category").items():
+FORM_FIELDS = ["price", "bedrooms", "bathrooms", "sqft_living", "sqft_lot", "floors", "waterfront",
+               "view", "condition", "grade", "sqft_basement", "yr_built", "zipcode", "renovated"]
+
+
+def _fill(house) -> None:
+    """Recopie un logement dans les champs du formulaire."""
+    for name in FORM_FIELDS:
+        value = house[name]
         st.session_state[f"in_{name}"] = value if name == "zipcode" else (
             bool(value) if name in ("waterfront", "renovated") else
             float(value) if name in ("bathrooms", "floors") else int(value))
 
 
+def _apply_example() -> None:
+    if st.session_state["example"] is not None:
+        _fill(state.examples().iloc[st.session_state["example"]])
+
+
 def _form() -> dict:
     """Champs du logement. Chaque changement relance aussitôt la prédiction."""
-    if "in_price" not in st.session_state:
+    pending = st.session_state.pop(state.PENDING_HOUSE, None)
+    if pending is not None:  # logement choisi sur la carte ou dans le jeu
+        st.session_state["example"] = None
+        _fill(pending)
+    elif "in_price" not in st.session_state:
         st.session_state["example"] = 3
         _apply_example()
     examples = state.examples()
     st.selectbox(
         "Partir d'un exemple", range(len(examples)), key="example", on_change=_apply_example,
+        placeholder="Choisir un exemple",
         format_func=lambda i: (f"{state.dollars(examples.price[i])} · "
                                f"{state.number(examples.sqft_living[i])} pi² · {examples.zipcode[i]}"))
 
@@ -148,5 +163,7 @@ def page() -> None:
             house = _form()
         with right:
             _result(house)
+        st.divider()
+        advice.section(house)
     with batch:
         _batch()

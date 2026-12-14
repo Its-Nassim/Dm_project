@@ -1,5 +1,7 @@
 # HousePrice AI — ce prix est-il raisonnable ?
 
+[![Tests](https://github.com/Its-Nassim/Dm_project/actions/workflows/tests.yml/badge.svg)](https://github.com/Its-Nassim/Dm_project/actions/workflows/tests.yml)
+
 Mini-projet de fouille de données, EMP, 2026/2027.
 
 L'application juge le **prix demandé** d'un logement du comté de King (État de Washington). Elle le
@@ -29,9 +31,19 @@ aucun entraînement n'est nécessaire.
 | Page | Contenu |
 |---|---|
 | **Prédiction** | Classe et probabilités mises à jour à chaque saisie, comparaison aux logements semblables, effet d'un changement de prix, traitement d'un fichier CSV |
+| — *Pourquoi cet avis ?* | Effet de sept groupes de variables sur la réponse du modèle (valeurs de Shapley exactes) |
+| — *Négocier* | Limite de prix raisonnable pour l'acheteur ou le vendeur, et cinq ventes comparables |
+| **Carte** | Les 21 428 ventes à leur emplacement réel, ou les 70 codes postaux ; un clic ouvre l'analyse du logement |
 | **Exploration** | Statistiques descriptives, données manquantes, distributions, fréquences, corrélations et filtres |
 | **Modèles** | Comparaison des six familles, matrices de confusion, courbes ROC, comportement dans un quartier inconnu |
+| **Jeu** | Dix logements de test à classer, contre le SVM et Zero-R |
 | **À propos** | Méthode, limites et sources |
+
+![Explication et négociation](docs/figures/app_conseil.png)
+
+![Carte des ventes](docs/figures/app_carte.png)
+
+![Jeu](docs/figures/app_jeu.png)
 
 ## Résultats clés
 
@@ -57,6 +69,13 @@ Trois expériences complémentaires précisent ces résultats
   Le modèle exporté garde pour l'instant C = 100.
 - **Cohérence avec le prix.** Pour 2 % des logements testés (20 sur 1 000), la classe prédite recule à un
   moment alors que le prix monte. L'application le signale.
+
+Les explications et les conseils ont aussi été contrôlés sur 300 logements de test :
+
+- **Explications.** Le prix, la surface et le quartier portent 95 % des effets. Ce sont les variables qui
+  définissent la classe : le modèle a bien retrouvé la règle.
+- **Limite de prix.** Celle du modèle et celle de la règle diffèrent de 4 % en médiane. Elles sont à moins de
+  10 % l'une de l'autre pour 85 % des logements. L'application garde la plus basse.
 
 ## Limites
 
@@ -93,12 +112,13 @@ Data_Cleaning/  Target_creation/  m3-preprocessing/  m4-decision-tree/  Frontend
 ## Reproduire
 
 ```bash
-python -m pytest                              # tests de l'application
+python -m pytest                              # tests de l'application, lancés aussi par GitHub à chaque envoi
 python scripts/build_peer_reference.py        # table des prix médians
 python experiments/grouped_zipcode_cv.py      # quartiers inconnus
 python experiments/svm_extended_grid.py       # grille étendue du SVM, une dizaine de minutes
 python experiments/price_monotonicity.py      # cohérence avec le prix, quelques minutes
-python experiments/plot_results.py            # figures de docs/figures/
+python experiments/advice_summary.py          # contrôle des explications et des limites de prix
+python experiments/plot_results.py            # figures des expériences dans docs/figures/
 ```
 
 L'entraînement des six modèles est décrit dans [`m4-decision-tree/README.md`](m4-decision-tree/README.md).

@@ -83,6 +83,13 @@ class Predictor:
         frame = pd.DataFrame([house] * len(prices)).assign(price=prices)
         return self._model.predict(prepare_input(frame)).astype(int)
 
+    def price_level(self, houses: pd.DataFrame) -> np.ndarray:
+        """Niveau de prix moyen, de 0 (moins cher) à 3 (beaucoup trop cher).
+
+        C'est la moyenne des numéros de classe, pondérée par leurs probabilités.
+        """
+        return self._model.predict_proba(prepare_input(houses)) @ self._model.classes_
+
     def predict_table(self, table: pd.DataFrame) -> pd.DataFrame:
         """Prédit un fichier entier. Une ligne invalide est signalée, sans bloquer les autres."""
         missing = [c for c in FEATURE_ORDER if c not in table.columns]

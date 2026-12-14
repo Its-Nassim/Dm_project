@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from .config import (CLEAN_CSV, EXAMPLES_CSV, EXTRA_RESULTS, LABELED_CSV, M4_RESULTS,
-                     RAW_CSV)
+                     RAW_CSV, TEST_CSV)
 
 # Modèles du tableau final : libellé, ligne de final_comparison.csv, matrice de confusion
 MODELS = {
@@ -59,6 +59,15 @@ def load_confusion(label: str) -> np.ndarray:
 
 def load_test_predictions() -> pd.DataFrame:
     return pd.read_csv(M4_RESULTS / "test_predictions.csv")
+
+
+def load_test_houses() -> pd.DataFrame:
+    """Logements de test (M3) avec leur vraie classe et la réponse archivée du SVM (M4)."""
+    houses = pd.read_csv(TEST_CSV, index_col=0, dtype={"zipcode": str})
+    answers = load_test_predictions()
+    if len(houses) != len(answers):
+        raise ValueError("X_test.csv et test_predictions.csv ne sont pas alignés")
+    return houses.reset_index(drop=True).join(answers[["y_true", "y_pred"]])
 
 
 def load_generalisation() -> pd.DataFrame | None:
