@@ -12,6 +12,7 @@ LABELED_CSV = ROOT / "Target_creation" / "data" / "labeled" / "house_labeled.csv
 HELPERS_CSV = ROOT / "Target_creation" / "data" / "labeled" / "target_helpers.csv"
 EXAMPLES_CSV = ROOT / "Target_creation" / "data" / "labeled" / "example_houses.csv"
 M3_SRC = ROOT / "m3-preprocessing" / "src"
+TEST_CSV = ROOT / "m3-preprocessing" / "data" / "split" / "X_test.csv"
 SCHEMA_JSON = ROOT / "m3-preprocessing" / "model" / "feature_schema.json"
 MODEL_PATH = ROOT / "m4-decision-tree" / "model" / "house_model.joblib"
 METADATA_JSON = ROOT / "m4-decision-tree" / "model" / "model_metadata.json"
