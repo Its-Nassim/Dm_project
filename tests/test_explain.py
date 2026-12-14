@@ -1,4 +1,5 @@
 """Les valeurs de Shapley doivent être exactes et suivre le bon sens."""
+import pandas as pd
 import pytest
 
 from housing.explain import GROUPS, explain, typical_house
@@ -24,7 +25,7 @@ def test_contributions_sum_to_the_gap(predictor, house, typical):
 def test_typical_house_explains_nothing(predictor, typical):
     result = explain(predictor, typical, typical)
     assert all(abs(v) < 1e-9 for v in result.contributions.values())
-    assert predictor.predict(typical).class_id == 1
+    assert predictor.classify(pd.DataFrame([typical])).tolist() == [1]
 
 
 def test_only_the_changed_group_gets_an_effect(predictor, typical):

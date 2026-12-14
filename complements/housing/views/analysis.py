@@ -1,17 +1,14 @@
-"""Page Prédiction : un logement saisi à la main, ou un fichier CSV."""
+"""Page Analyse : comprendre et faire varier la réponse donnée par le site."""
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 import streamlit as st
 
-from .. import charts, state
+from .. import charts, site, state
 from . import advice
-from ..config import CLASS_NAMES, SQFT_TO_M2
+from ..config import CLASS_NAMES, FEATURE_LABELS, SQFT_TO_M2
 
 ICONS = {0: "↓", 1: "✓", 2: "↑", 3: "⇈"}
-
-
 FORM_FIELDS = ["price", "bedrooms", "bathrooms", "sqft_living", "sqft_lot", "floors", "waterfront",
                "view", "condition", "grade", "sqft_basement", "yr_built", "zipcode", "renovated"]
 
@@ -30,10 +27,31 @@ def _apply_example() -> None:
         _fill(state.examples().iloc[st.session_state["example"]])
 
 
+def _take_from_site() -> None:
+    """Reprend le dernier logement classé sur le site, sans nouvelle saisie."""
+    house = site.last_house()
+    if house is None:
+        st.session_state["site_message"] = ("Classez d'abord un logement sur le site, puis revenez ici.")
+    elif house["zipcode"] not in state.peers().zipcodes:
+        st.session_state["site_message"] = (f"Le code postal {house['zipcode']} est inconnu du modèle : "
+                                            "ce logement ne peut pas être analysé.")
+    else:
+        house, changed = site.fit_to_form(house, state.typical_house())
+        st.session_state[state.PENDING_HOUSE] = house
+        if changed:
+            st.session_state["site_message"] = (
+                "Valeurs vides ou hors limites, remplacées ici : "
+                + ", ".join(FEATURE_LABELS[name].lower() for name in changed) + ".")
+
+
 def _form() -> dict:
-    """Champs du logement. Chaque changement relance aussitôt la prédiction."""
+    """Champs du logement. Chaque changement relance aussitôt l'analyse."""
+    st.button("Reprendre le logement classé sur le site", on_click=_take_from_site,
+              icon=":material/sync_alt:")
+    if message := st.session_state.pop("site_message", None):
+        st.info(message)
     pending = st.session_state.pop(state.PENDING_HOUSE, None)
-    if pending is not None:  # logement choisi sur la carte ou dans le jeu
+    if pending is not None:  # logement venu du site, de la carte ou du jeu
         st.session_state["example"] = None
         _fill(pending)
     elif "in_price" not in st.session_state:
@@ -85,7 +103,7 @@ def _form() -> dict:
 def _result(house: dict) -> None:
     predictor = state.predictor()
     prediction = predictor.predict(house)
-    st.caption("Avis du modèle (SVM)")
+    st.caption("Réponse du serveur (SVM), la même que sur le site")
     st.markdown(f"## {ICONS[prediction.class_id]} {CLASS_NAMES[prediction.class_id]}")
     for message in prediction.warnings:
         st.warning(message)
@@ -124,46 +142,14 @@ def _result(house: dict) -> None:
                    "modèle : la règle de comparaison, elle, ne redescend jamais.")
 
 
-def _batch() -> None:
-    st.markdown("Le fichier doit contenir les 15 colonnes du modèle. Une ligne invalide est "
-                "signalée sans bloquer les autres.")
-    sample = state.examples().drop(columns="price_category")
-    st.download_button("Télécharger un fichier d'exemple", sample.to_csv(index=False),
-                       "exemple_logements.csv", "text/csv")
-    upload = st.file_uploader("Fichier CSV", type="csv")
-    if upload is None:
-        return
-    try:
-        table = pd.read_csv(upload, dtype={"zipcode": str})
-        result = state.predictor().predict_table(table)
-    except (ValueError, UnicodeDecodeError) as exc:
-        st.error(f"Fichier refusé. {exc}")
-        return
-    done = result["predicted_class"].notna()
-    a, b, c = st.columns(3)
-    a.metric("Lignes lues", len(result))
-    b.metric("Prédites", int(done.sum()))
-    c.metric("Refusées", int((~done).sum()))
-    remarks = (result["error"].fillna("") + " " + result["warning"].fillna("")).str.strip()
-    result.insert(0, "Classe de prix", result["predicted_class"].map(CLASS_NAMES).fillna("Refusée"))
-    result.insert(1, "Remarque", remarks)
-    st.dataframe(result, hide_index=True)
-    st.download_button("Télécharger les résultats", result.to_csv(index=False),
-                       "resultats.csv", "text/csv")
-
-
 def page() -> None:
-    st.title("Ce prix est-il raisonnable ?")
-    st.markdown("Décrivez un logement du comté de King : le modèle juge le prix demandé par rapport "
-                "aux ventes de 2014 et 2015.")
-    single, batch = st.tabs(["Un logement", "Un fichier CSV"])
-    with single:
-        left, right = st.columns([6, 5], gap="large")
-        with left:
-            house = _form()
-        with right:
-            _result(house)
-        st.divider()
-        advice.section(house)
-    with batch:
-        _batch()
+    st.title("Analyser un logement")
+    st.markdown(f"Le [site HousePrice AI]({site.SITE_URL}) classe un logement. Cette page explique la réponse, "
+                "montre l'effet d'un autre prix et aide à négocier.")
+    left, right = st.columns([6, 5], gap="large")
+    with left:
+        house = _form()
+    with right:
+        _result(house)
+    st.divider()
+    advice.section(house)

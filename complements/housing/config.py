@@ -1,11 +1,11 @@
-"""Chemins, libellés et couleurs partagés par l'application."""
+"""Chemins, libellés et couleurs partagés par les compléments."""
 from __future__ import annotations
 
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Artefacts produits par les modules M1 à M4 (lus, jamais modifiés)
+# Artefacts et code des modules M1 à M5 (lus, jamais modifiés)
 RAW_CSV = ROOT / "Data_Cleaning" / "data" / "raw" / "usa_house_data.csv"
 CLEAN_CSV = ROOT / "Data_Cleaning" / "data" / "processed" / "house_clean.csv"
 LABELED_CSV = ROOT / "Target_creation" / "data" / "labeled" / "house_labeled.csv"
@@ -13,12 +13,10 @@ HELPERS_CSV = ROOT / "Target_creation" / "data" / "labeled" / "target_helpers.cs
 EXAMPLES_CSV = ROOT / "Target_creation" / "data" / "labeled" / "example_houses.csv"
 M3_SRC = ROOT / "m3-preprocessing" / "src"
 TEST_CSV = ROOT / "m3-preprocessing" / "data" / "split" / "X_test.csv"
-SCHEMA_JSON = ROOT / "m3-preprocessing" / "model" / "feature_schema.json"
-MODEL_PATH = ROOT / "m4-decision-tree" / "model" / "house_model.joblib"
-METADATA_JSON = ROOT / "m4-decision-tree" / "model" / "model_metadata.json"
 M4_RESULTS = ROOT / "m4-decision-tree" / "results"
+M5_DIR = ROOT / "m5-backend"
 
-# Artefacts ajoutés par l'application et les expériences complémentaires
+# Artefacts ajoutés par les compléments et les expériences complémentaires
 PEER_REFERENCE_CSV = ROOT / "data" / "peer_reference.csv"
 EXTRA_RESULTS = ROOT / "experiments" / "results"
 

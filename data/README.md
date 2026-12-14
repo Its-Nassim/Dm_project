@@ -1,6 +1,6 @@
 # Données
 
-Chaque module garde ses propres fichiers. Ce dossier contient la table ajoutée pour l'application et
+Chaque module garde ses propres fichiers. Ce dossier contient la table ajoutée pour les compléments et
 indique où trouver le reste.
 
 | Étape | Fichier | Lignes |

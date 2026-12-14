@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "complements"))
 
 from housing.config import HELPERS_CSV, LABELED_CSV, PEER_REFERENCE_CSV  # noqa: E402
 

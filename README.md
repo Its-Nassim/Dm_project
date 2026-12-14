@@ -4,16 +4,17 @@
 
 Mini-projet de fouille de données, EMP, 2026/2027.
 
-L'application juge le **prix demandé** d'un logement du comté de King (État de Washington). Elle le
-compare aux logements semblables et le range dans l'une de quatre classes : moins cher que la moyenne,
-prix raisonnable, trop cher, beaucoup trop cher.
+**HousePrice AI** juge le **prix demandé** d'un logement du comté de King (État de Washington). Le logement est
+comparé à ses semblables, puis rangé dans l'une de quatre classes : moins cher que la moyenne, prix raisonnable,
+trop cher, beaucoup trop cher.
 
-![Page de prédiction](docs/figures/app_prediction.png)
+![Accueil du site HousePrice AI](docs/figures/site_accueil.jpg)
 
 ## Installation
 
-**Python 3.12 au minimum** : numpy et scipy ne s'installent pas sur une version plus ancienne. Python 3.14 est
-conseillé, car il a servi à entraîner le modèle. GitHub lance les tests sur ces deux versions.
+- **Python 3.12 au minimum** : numpy et scipy ne s'installent pas sur une version plus ancienne. Python 3.14 est
+  conseillé, car il a servi à entraîner le modèle. GitHub lance les tests sur ces deux versions.
+- **Node.js 20.19 ou plus récent**, pour construire le site.
 
 ```bash
 git clone https://github.com/Its-Nassim/Dm_project.git
@@ -21,17 +22,60 @@ cd Dm_project
 python -m venv .venv
 .venv\Scripts\activate          # Windows ; sous Linux ou macOS : source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run src/app.py
+python src/app.py
 ```
 
-L'application s'ouvre sur <http://localhost:8501>. Le modèle et les données sont déjà dans le dépôt :
-aucun entraînement n'est nécessaire.
+Le premier lancement construit le site et prépare les modèles, en une minute environ. Deux adresses s'ouvrent ensuite :
 
-## Ce que fait l'application
+| Adresse | Contenu |
+|---|---|
+| <http://127.0.0.1:5000> | **L'application** : le site (M6) et le serveur (M5) |
+| <http://127.0.0.1:8501> | Les [compléments d'analyse](#compléments-danalyse) |
+
+Le SVM et les données sont déjà dans le dépôt. Ne copiez pas `Frontend/.env.example` en `.env` si vous lancez le
+site avec `npm run dev` : ce réglage remplace le modèle par des réponses simulées.
+
+## L'application
+
+L'utilisateur saisit un logement, ou envoie un fichier CSV. Le site transmet la demande au serveur, qui contrôle les
+valeurs, interroge le modèle et renvoie la classe avec ses probabilités.
+
+![Page Predict : un logement jugé trop cher](docs/figures/site_prediction.png)
+
+L'accueil présente aussi les quatre classes avec une maison en 3D :
+
+![Les quatre classes en 3D](docs/figures/site_classes.jpg)
+
+Le serveur peut être utilisé par un autre programme : les routes, les formats et les erreurs sont décrits dans la
+[documentation de l'API](m5-backend/docs/API.md). Les six modèles sont disponibles ; le SVM répond par défaut.
+
+**État du site.** Les réponses viennent bien du modèle, même si quelques textes parlent encore d'une réponse simulée
+(« Local mock response »). La page *Analytics* attend ses données : le tableau de bord se trouve pour l'instant dans les
+compléments, page *Exploration*.
+
+## Le travail de chaque module
+
+Chaque module utilise le résultat du précédent :
+
+| Module | Apport | Utilisé par |
+|---|---|---|
+| [**M1** — données](Data_Cleaning) | Analyse exploratoire, tests statistiques et nettoyage : 21 613 ventes, puis 21 428 | M2 |
+| [**M2** — cible](Target_creation) | Définition des quatre classes par comparaison à 210 groupes de logements semblables | M3 |
+| [**M3** — prétraitement](m3-preprocessing) | Partition 80/20, contrat d'entrée, préparation des variables et outils d'évaluation | M4, M5 |
+| [**M4** — modélisation](m4-decision-tree) | Six familles de modèles, 112 configurations, modèle final et fiche du modèle | M5 |
+| [**M5** — serveur](m5-backend) | Contrôle des entrées, six modèles servis, traitement des fichiers CSV, 106 tests | M6, compléments |
+| [**M6** — site](Frontend) | Formulaire, envoi de fichiers CSV, maison en 3D, présentation du modèle, 11 tests | Utilisateur |
+
+[`src/app.py`](src/app.py) assemble ces modules sans les modifier.
+
+## Compléments d'analyse
+
+Ces pages s'ajoutent à l'application. Elles ne refont pas la classification : elles interrogent le même modèle, avec le
+code du serveur de M5. Le bouton « Reprendre le logement classé sur le site » y apporte le dernier logement saisi.
 
 | Page | Contenu |
 |---|---|
-| **Prédiction** | Classe et probabilités mises à jour à chaque saisie, comparaison aux logements semblables, effet d'un changement de prix, traitement d'un fichier CSV |
+| **Analyse** | Comparaison aux logements semblables et effet d'un changement de prix |
 | — *Pourquoi cet avis ?* | Effet de sept groupes de variables sur la réponse du modèle (valeurs de Shapley exactes) |
 | — *Négocier* | Limite de prix raisonnable pour l'acheteur ou le vendeur, et cinq ventes comparables |
 | **Carte** | Les 21 428 ventes à leur emplacement réel, ou les 70 codes postaux ; un clic ouvre l'analyse du logement |
@@ -40,34 +84,11 @@ aucun entraînement n'est nécessaire.
 | **Jeu** | Dix logements de test à classer, contre le SVM et Zero-R |
 | **À propos** | Méthode, limites et sources |
 
-![Explication et négociation](docs/figures/app_conseil.png)
+![Explication et négociation](docs/figures/complement_conseil.png)
 
-![Carte des ventes](docs/figures/app_carte.png)
+![Carte des ventes](docs/figures/complement_carte.png)
 
-![Jeu](docs/figures/app_jeu.png)
-
-## Serveur et site web
-
-Le modèle est aussi accessible par un serveur Flask ([`m5-backend/`](m5-backend)) et un site React
-([`Frontend/`](Frontend)). Le serveur reçoit un logement ou un fichier CSV et répond avec la classe et les
-probabilités. Les six modèles sont disponibles ; le SVM est utilisé par défaut.
-
-Il faut Node.js 20.19 ou plus récent pour construire le site. Depuis la racine du dépôt, avec l'environnement
-Python activé :
-
-```bash
-python m5-backend/scripts/export_models.py    # écrit les cinq autres modèles, quelques secondes
-cd Frontend
-npm ci
-npm run build
-cd ..
-python m5-backend/app.py                      # site et serveur sur http://127.0.0.1:5000
-```
-
-Ne copiez pas `Frontend/.env.example` en `.env` : ce réglage remplace le modèle par des réponses simulées. Sans ce
-fichier, les réponses viennent bien du modèle, même si le site affiche encore « Local mock response ».
-
-Les routes, les formats et les erreurs sont décrits dans la [documentation de l'API](m5-backend/docs/API.md).
+![Tableau de bord](docs/figures/complement_exploration.png)
 
 ## Résultats clés
 
@@ -99,13 +120,13 @@ Six expériences complémentaires précisent ces résultats
 - **Réglage du SVM.** Avec C = 1 000 au lieu de 100, l'exactitude sur le test passe de 85,2 % à 86,5 %.
   Le modèle exporté garde pour l'instant C = 100.
 - **Cohérence avec le prix.** Pour 2 % des logements testés (20 sur 1 000), la classe prédite recule à un
-  moment alors que le prix monte. L'application le signale.
+  moment alors que le prix monte. La page Analyse le signale.
 - **Réglage de la forêt.** M4 n'avait testé que 8 réglages. Avec 40 tirages et une grille ciblée, la forêt passe
   de 64,3 % à 69,9 % d'exactitude sur le test, et de 0,586 à 0,656 de F1 macro. Elle prend de peu la deuxième
   place à l'arbre, loin derrière le SVM ([figure](docs/figures/foret_recherche_elargie.png)).
 - **Fiabilité des probabilités.** Quand le SVM annonce plus de 90 %, il a raison dans 96,5 % des cas dans un
   quartier connu, mais dans 43 % des cas seulement dans un quartier inconnu
-  ([figure](docs/figures/fiabilite_probabilites.png)). L'application avertit donc quand le code postal est
+  ([figure](docs/figures/fiabilite_probabilites.png)). Le serveur avertit donc quand le code postal est
   inconnu.
 
 ![F1 macro des modèles, comparé à la formule](docs/figures/formule_et_modeles.png)
@@ -126,7 +147,7 @@ Les explications et les conseils ont aussi été contrôlés sur 300 logements d
 - **Explications.** Le prix, la surface et le quartier portent 95 % des effets. Ce sont les variables qui
   définissent la classe : le modèle a bien retrouvé la règle.
 - **Limite de prix.** Celle du modèle et celle de la règle diffèrent de 4 % en médiane. Elles sont à moins de
-  10 % l'une de l'autre pour 85 % des logements. L'application garde la plus basse.
+  10 % l'une de l'autre pour 85 % des logements. La page Analyse garde la plus basse.
 
 ## Limites
 
@@ -144,9 +165,9 @@ Les explications et les conseils ont aussi été contrôlés sur 300 logements d
 | RSD01 | [alibayarassou](https://github.com/alibayarassou) | M1 — données et analyse exploratoire | [`Data_Cleaning/`](Data_Cleaning) |
 | IASD18 | [mezhoudkarim08-create](https://github.com/mezhoudkarim08-create) | M2 — création de la cible | [`Target_creation/`](Target_creation) |
 | IASD10 (leader) | [Its-Nassim](https://github.com/Its-Nassim) | M3 — prétraitement et évaluation | [`m3-preprocessing/`](m3-preprocessing) |
-| RSD15 | [pavixo](https://github.com/pavixo) | M4 — modélisation et comparaison ; application Streamlit et expériences complémentaires | [`m4-decision-tree/`](m4-decision-tree), [`src/`](src), [`experiments/`](experiments) |
+| RSD15 | [pavixo](https://github.com/pavixo) | M4 — modélisation et comparaison ; compléments d'analyse et expériences complémentaires | [`m4-decision-tree/`](m4-decision-tree), [`complements/`](complements), [`experiments/`](experiments) |
 | CS11 | [anrayen](https://github.com/anrayen) | M5 — serveur Flask | [`m5-backend/`](m5-backend) |
-| IASD20 | [Oukrif1001](https://github.com/Oukrif1001) | M6 — interface web React | [`Frontend/`](Frontend) |
+| IASD20 | [Oukrif1001](https://github.com/Oukrif1001) | M6 — site web React | [`Frontend/`](Frontend) |
 
 Une partie des commits personnels se trouve dans les branches des modules :
 [`m2-target-creation`](https://github.com/Its-Nassim/Dm_project/commits/m2-target-creation),
@@ -158,21 +179,28 @@ Une partie des commits personnels se trouve dans les branches des modules :
 ## Organisation du dépôt
 
 ```
-data/            table des prix médians utilisée par l'application, index des jeux de données
-notebooks/       expériences complémentaires, tests statistiques, index des notebooks des modules
-src/             application Streamlit (app.py) et paquet housing
-docs/            rapport PDF et figures
-experiments/     scripts des expériences complémentaires et leurs résultats
-scripts/         génération de data/peer_reference.csv
-tests/           tests de l'application
-Data_Cleaning/  Target_creation/  m3-preprocessing/  m4-decision-tree/  m5-backend/  Frontend/   modules M1 à M6
+src/app.py        lance l'application : site, serveur et compléments
+Data_Cleaning/    M1, données et analyse exploratoire
+Target_creation/  M2, création de la cible
+m3-preprocessing/ M3, prétraitement et évaluation
+m4-decision-tree/ M4, modélisation
+m5-backend/       M5, serveur Flask
+Frontend/         M6, site React
+complements/      compléments d'analyse (Streamlit)
+experiments/      scripts des expériences complémentaires et leurs résultats
+notebooks/        expériences complémentaires, tests statistiques, index des notebooks des modules
+data/             table des prix médians des compléments, index des jeux de données
+scripts/          génération de data/peer_reference.csv
+tests/            tests de l'assemblage et des compléments
+docs/             rapport PDF et figures
 ```
 
 ## Reproduire
 
 ```bash
-python -m pytest                              # tests de l'application
+python -m pytest                              # tests de l'assemblage et des compléments
 python -m pytest m5-backend/tests             # tests du serveur Flask
+npm --prefix Frontend test                    # tests du site
 python scripts/build_peer_reference.py        # table des prix médians
 python experiments/grouped_zipcode_cv.py      # quartiers inconnus
 python experiments/svm_extended_grid.py       # grille étendue du SVM, une dizaine de minutes
@@ -186,7 +214,8 @@ python experiments/target_tests.py            # tests statistiques sur la classe
 python experiments/plot_results.py            # figures des expériences dans docs/figures/
 ```
 
-GitHub lance ces deux séries de tests, et celle du module M4, à chaque pull request et à chaque envoi sur `main`.
+GitHub lance ces trois séries de tests, celle du module M4 et la construction du site à chaque pull request et à
+chaque envoi sur `main`.
 
 L'entraînement des six modèles est décrit dans [`m4-decision-tree/README.md`](m4-decision-tree/README.md).
 
@@ -198,8 +227,8 @@ L'entraînement des six modèles est décrit dans [`m4-decision-tree/README.md`]
 
 ## Utilisation de l'IA
 
-L'application Streamlit, les expériences complémentaires, leurs tests, ce README et le rapport ont été réalisés
-avec l'aide de Claude (Claude Code).
+Le fichier `src/app.py`, les compléments d'analyse, les expériences complémentaires, leurs tests, ce README et le
+rapport ont été réalisés avec l'aide de Claude (Claude Code).
 
 Outils déclarés par l'équipe pour les modules :
 

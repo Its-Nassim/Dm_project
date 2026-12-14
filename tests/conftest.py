@@ -1,11 +1,11 @@
-"""Rend le paquet ``housing`` importable et partage les objets lents à charger."""
+"""Rend le paquet ``housing`` (complements/) importable et partage les objets lents à charger."""
 import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "complements"))
 
 
 @pytest.fixture(scope="session")
