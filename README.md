@@ -70,9 +70,9 @@ Trois expériences complémentaires précisent ces résultats
 
 | Code | Rôle | Dossier |
 |---|---|---|
-| IASD10 (leader) | M3 — prétraitement et évaluation | [`m3-preprocessing/`](m3-preprocessing) |
 | RSD01 | M1 — données et analyse exploratoire | [`Data_Cleaning/`](Data_Cleaning) |
 | IASD18 | M2 — création de la cible | [`Target_creation/`](Target_creation) |
+| IASD10 (leader) | M3 — prétraitement et évaluation | [`m3-preprocessing/`](m3-preprocessing) |
 | RSD15 | M4 — modélisation et comparaison ; application Streamlit et expériences complémentaires | [`m4-decision-tree/`](m4-decision-tree), [`src/`](src), [`experiments/`](experiments) |
 | CS11 | M5 — serveur Flask | branche [`m5-backend`](https://github.com/Its-Nassim/Dm_project/tree/m5-backend) |
 | IASD20 | M6 — interface web React | [`Frontend/`](Frontend) |
@@ -111,4 +111,17 @@ L'entraînement des six modèles est décrit dans [`m4-decision-tree/README.md`]
 ## Utilisation de l'IA
 
 L'application Streamlit, les expériences complémentaires, leurs tests, ce README et le rapport ont été réalisés
-avec l'aide de Claude (Claude Code). Aucun modèle de langage n'intervient dans les prédictions.
+avec l'aide de Claude (Claude Code).
+
+Outils déclarés par l'équipe pour les modules :
+
+| Module | Outil |
+|---|---|
+| M1 | ChatGPT |
+| M2 | Claude |
+| M3 | Claude |
+| M4 | Claude |
+| M5 | ChatGPT |
+| M6 | Claude ; l'historique git indique aussi GitHub Copilot et Devin comme coauteurs de certains commits |
+
+Aucun modèle de langage n'intervient dans les prédictions.
