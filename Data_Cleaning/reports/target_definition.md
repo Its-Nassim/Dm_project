@@ -1,79 +1,50 @@
-# Target definition
+# Target definition: `price_category`
 
-
-Every number below is a setting in `src/config.py`; the fitted values are written to
-`data/processed/target_params.json` and summarised in `docs/generated/data_audit_report.md`.
+The target is owned by M2. The single source of truth is `Target_creation/data/labeled/target_definition.md`, produced by `Target_creation/notebooks/M2_target_creation.ipynb` and summarised in `Target_creation/docs/report/M2_target_creation_report_section.md`. This document only restates it so the M1 reports point to the same definition; if the two ever disagree, the M2 files win.
 
 ## 1. The question and why it is a classification task
 
-The application answers: *is this asking price low, fair or high compared with similar houses?*
-That is naturally an **ordered category**, not a number, and the course page offers classification or
-clustering for this track, so converting a price into a price category is the accepted route.
-The target is derived from `price`, so this choice must be justified in the report; this document is that justification.
+The application answers: *is this asking price low, fair or high compared with similar houses?* That is an ordered category, not a number, and the course page accepts classification for this track. The class is therefore built from `price`; the choice is justified in the M2 report section.
 
-## 2. Definition (4 steps, all learned from training rows only)
+## 2. Definition (5 steps, applied to `house_clean.csv`)
 
-1. **Peer group.** Two houses are peers if they share the same `zipcode` **and** the same living-area band
-   (`sqft_living` cut into 3 bands at the training terciles).
-2. **Peer median.** The median `price` of the peer group, computed on the training rows.
-   - A peer group needs at least **10** training rows. Smaller groups fall back to the **zipcode** median, then to the **global** median.
-   - A house from a zipcode never seen in training also gets the global median. The column `peer_level` (in the diagnostics files) records which level was used.
-3. **Ratio.** `price_ratio = price / peer_median`.
-4. **Class.** The ratio is cut into 4 ordered classes at three cut points. Default (`THRESHOLD_MODE = "quantile"`): the 25 %, 50 % and 75 % quantiles of the **training** ratios, which gives balanced classes by construction.
+1. **Comparable price:** price per square foot, `price_per_sqft = price / sqft_living`.
+2. **Peer group:** same `zipcode` (70 ZIP codes) and same living-area band, where `sqft_living` is cut into 3 bands of equal size with `pd.qcut`. This gives 210 groups, from 3 to 343 listings (median 85).
+3. **Peer median:** median `price_per_sqft` of the peer group. A group with fewer than **30** listings falls back to the median of its `zipcode`; a ZIP code with fewer than 30 listings would fall back to the global median. In the current data 15 groups (254 listings, 1.2%) use the ZIP-code fallback and the global fallback is never needed.
+4. **Ratio:** `ratio = price_per_sqft / peer_median`.
+5. **Class:** the ratio is cut at the fixed thresholds **0.85 / 1.15 / 1.40**, giving four ordered classes.
 
-| id | Default label | Meaning |
-|---|---|---|
-| 0 | Well below comparable | price far below the peer median |
-| 1 | Below comparable | below the peer median |
-| 2 | Above comparable | above the peer median |
-| 3 | Well above comparable | price far above the peer median |
+| id | Label (as used by M2/M4/M6) | Rule | Listings | Share |
+|---|---|---|---|---|
+| 0 | Cheaper than average | `ratio < 0.85` | 4,076 | 19.0% |
+| 1 | Reasonable price | `0.85 <= ratio < 1.15` | 12,559 | 58.6% |
+| 2 | Over priced | `1.15 <= ratio < 1.40` | 3,426 | 16.0% |
+| 3 | Too over priced | `ratio >= 1.40` | 1,367 | 6.4% |
 
-Alternative already implemented: `THRESHOLD_MODE = "fixed"` with `FIXED_THRESHOLDS = [0.85, 1.00, 1.15]` (cut points readable as "15 % below / at / 15 % above the peer median"). Classes are then not balanced.
+The label wording must be identical everywhere it is displayed. `Target_creation/data/labeled/feature_options.json` carries the values and ranges used by the form; `Target_creation/data/labeled/example_houses.csv` (and `example_houses_explained.csv`) provides one real example per class.
 
-## 3. Leakage reasoning (written down, as the checklist requires)
+## 3. Why these groups and thresholds
 
-The risk: the target is built from a median of prices. If that median or the cut points were computed on **all** rows, information from the test houses would shape the labels the model is trained and judged on.
+- ZIP code alone explains about 61% of the variance of `log(price_per_sqft)`; adding 3 size bands raises it to about 67%.
+- A band of +/-15% around the peer median (thresholds 0.85 and 1.15) is called "reasonable". The central half of the ratios lies between 0.885 and 1.129, so the band covers slightly more than the core of the distribution.
+- The 1.40 threshold separates "over priced" from "too over priced": it is the 93.6th percentile and leaves 1,367 listings in class 3, enough for a model to learn it.
+- Bedroom count was rejected as a grouping variable: it would create 951 groups and put 25.3% of the listings in groups smaller than 30, too small for a stable median.
 
-What the pipeline does about it, in this order:
+The thresholds are a design choice, not a measured truth. The sensitivity analysis in the M2 report section shows how the class shares move with other thresholds.
 
-1. **Data errors** (impossible values, duplicate rows) are removed before the split. They depend on no statistic, so this cannot leak.
-2. **The split comes before anything is learned.** It is a `StratifiedGroupKFold` (1 fold of 5 held out = 20 % test), `random_state = 42`.
-3. **Rows with the same `id` always stay together** (a house sold twice has two rows). A random row split would put the same house on both sides.
-4. **Outlier fences, peer medians, size bands and class cut points are fitted on the training rows only**, saved in `target_params.json`, and then **applied unchanged** to the test rows. `tests/test_data_prep.py` checks that applying the parameters never changes them.
-5. The split is stratified on **price quantile bins**, not on the class, because the class does not exist until step 4 has run on the training rows.
-6. **Target-defining columns are physically separated:** `peer_median`, `price_ratio` and `peer_level` are written to `*_diagnostics.csv`, never to `train.csv` / `test.csv`, so a notebook cannot pick them up by accident.
-7. `verify_integrity()` runs on every execution and stops the script if train and test share an id, if a leakage column is present, if a class is missing from a split, or if the row counts do not add up.
+## 4. Leakage reasoning and known limitation
 
-What remains for **other students** (not solvable here):
-- Imputation, encoding and scaling must be fitted **inside each CV training fold** (Student 3).
-- Cross-validation on the training set must group by `id` (`StratifiedGroupKFold(groups=id)`), otherwise the same house can sit in the training and validation parts of one fold.
-- The test set is used **once**, for the final report.
+- `price`, `sqft_living` and `zipcode` are both model inputs and ingredients of the target. A flexible model can therefore partly rediscover the construction rule instead of learning market behaviour.
+- The auxiliary columns that define the target (`price_per_sqft`, `size_bucket`, `peer_median`, `peer_level`, `ratio`) are physically separated into `Target_creation/data/labeled/target_helpers.csv` and are **never** model inputs. `price_category` is the label (`y`).
+- `price_per_sqft` also exists in `Data_Cleaning/data/processed/house_clean.csv`, but it is target-derived: `prepare_features` in `Data_Cleaning/src/preprocessing.py` drops `price` and `price_per_sqft`, and `build_preprocessor` refuses features that still contain them.
+- Indicative check reported by M2: a depth-12 tree reaches 66.9% accuracy (macro F1 0.543) with `price`, and 58.8% (macro F1 0.398) without it. Zero-R is 58.6% accuracy (macro F1 0.185). These figures are indicative, not the final M4 model.
 
-Small known effect, accepted: a training house is part of its own peer group, so its own price slightly influences its peer median. With at least 10 houses per group this is small, and the test houses are not affected by it at all.
+## 5. What M1 does and does not do
 
-## 4. Why `price` is an input, and the limitation to state honestly
+- M1 (`Data_Cleaning/`) only normalises, validates and exports `Data_Cleaning/data/processed/house_clean.csv` (21,428 rows x 17 columns). It does **not** create any class and does not drop further rows for the target.
+- M2 (`Target_creation/`) applies the definition above to that file and writes `Target_creation/data/labeled/house_labeled.csv` (21,428 rows, original features + `price_category`).
+- M3/M4 must load `house_labeled.csv` with `dtype={"zipcode": str}`, drop `price_category` from the features, and must not load `target_helpers.csv`.
 
-**Why it is an input.** The question is about *the asking price the user types in*; without it there is nothing to judge.
+## 6. Change control
 
-**The limitation.** The class is a deterministic function of the price and of the peer median, and the peer median is itself determined by two model inputs (`zipcode`, `sqft_living`). A flexible model (a deep tree, K-NN) can therefore partly **rediscover the lookup rule** instead of learning anything about the market, and a high accuracy would flatter it. The report should therefore:
-
-- show the **Zero-R baseline** next to every model (with balanced classes it is about 25 %);
-- report how often errors fall in an **adjacent** class versus a far class (the classes are ordered);
-- say plainly that the model approximates the peer-median rule and does not discover new pricing knowledge.
-
-A model that only had `zipcode` and `sqft_living` plus the price could in principle match the rule almost exactly; that is expected behaviour, not a bug.
-
-## 5. Decisions to confirm with the team before freezing
-
-| # | Decision | Default | Who to confirm with |
-|---|---|---|---|
-| 1 | Class labels shown to users | the four labels above | Student 6 (must equal what the UI displays, M6doc) |
-| 2 | Peer definition | zipcode x 3 size bands | everyone; changing it changes every label |
-| 3 | Quantile or fixed cut points | quantile (balanced) | Students 4 and 6 (class balance vs readable thresholds) |
-| 4 | Outlier strictness | k = 3 on log scale (only extreme values) | Student 1 (EDA must use the same rule) |
-
-After agreement: edit `src/config.py` if anything changed, run `python src/data_prep.py`, commit the regenerated `data/processed/` and `docs/`, and tell Students 1, 3, 4, 5 and 6 that the freeze is done. **After the freeze, nobody changes the split or the target without telling everyone**, because every metric, figure and example in the report depends on them.
-
-## 6. Reuse by the application (Students 5 and 6)
-
-`data/processed/target_params.json` is enough to show, next to a prediction, the **comparable median price** that the class is measured against: `data_prep.lookup_peer_median(df, params)` returns it for any house from the frozen parameters. That is a useful, honest explanation for the UI ("houses like this in this ZIP typically sold for ...").
+Changing the peer definition, the size bands, the minimum group size or the thresholds changes every label and therefore every metric, figure and example in the report. Any change must be made in `Target_creation/notebooks/M2_target_creation.ipynb` and `Target_creation/data/labeled/target_definition.md` first, regenerated for everyone, and announced to M1, M3, M4, M5 and M6 before any model is re-run.
