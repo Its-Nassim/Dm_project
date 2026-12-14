@@ -86,7 +86,7 @@ Le SVM dépasse chaque concurrent de façon significative (test de McNemar, p < 
 dans les [matrices de confusion](docs/figures/matrices_confusion.png) et les
 [courbes ROC](docs/figures/courbes_roc.png) des six familles.
 
-Quatre expériences complémentaires précisent ces résultats
+Six expériences complémentaires précisent ces résultats
 ([notebook](notebooks/experiences_complementaires.ipynb)) :
 
 - **Comparaison avec la formule.** La classe se calcule aussi sans apprentissage automatique : prix au pied carré
@@ -100,6 +100,13 @@ Quatre expériences complémentaires précisent ces résultats
   Le modèle exporté garde pour l'instant C = 100.
 - **Cohérence avec le prix.** Pour 2 % des logements testés (20 sur 1 000), la classe prédite recule à un
   moment alors que le prix monte. L'application le signale.
+- **Réglage de la forêt.** M4 n'avait testé que 8 réglages. Avec 40 tirages et une grille ciblée, la forêt passe
+  de 64,3 % à 69,9 % d'exactitude sur le test, et de 0,586 à 0,656 de F1 macro. Elle prend de peu la deuxième
+  place à l'arbre, loin derrière le SVM ([figure](docs/figures/foret_recherche_elargie.png)).
+- **Fiabilité des probabilités.** Quand le SVM annonce plus de 90 %, il a raison dans 96,5 % des cas dans un
+  quartier connu, mais dans 43 % des cas seulement dans un quartier inconnu
+  ([figure](docs/figures/fiabilite_probabilites.png)). L'application avertit donc quand le code postal est
+  inconnu.
 
 ![F1 macro des modèles, comparé à la formule](docs/figures/formule_et_modeles.png)
 
@@ -171,6 +178,8 @@ python experiments/grouped_zipcode_cv.py      # quartiers inconnus
 python experiments/svm_extended_grid.py       # grille étendue du SVM, une dizaine de minutes
 python experiments/price_monotonicity.py      # cohérence avec le prix, quelques minutes
 python experiments/rule_baseline.py           # modèles comparés à la formule, environ cinq minutes
+python experiments/forest_extended_search.py  # recherche élargie de la forêt, une vingtaine de minutes
+python experiments/probability_reliability.py # fiabilité des probabilités du SVM, quelques minutes
 python experiments/roc_all_models.py          # courbes ROC des six familles, moins d'une minute
 python experiments/advice_summary.py          # contrôle des explications et des limites de prix
 python experiments/target_tests.py            # tests statistiques sur la classe de prix

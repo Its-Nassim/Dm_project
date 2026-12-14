@@ -58,7 +58,7 @@ class Predictor:
         messages = []
         if str(house["zipcode"]) not in self.known_zipcodes:
             messages.append(f"Code postal {house['zipcode']} inconnu du modèle : "
-                            "la prédiction est peu fiable.")
+                            "la classe et sa probabilité ne sont pas fiables.")
         for name in NUMERICAL:
             value, bounds = house.get(name), self.schema["numerical"][name]
             if value is None or pd.isna(value):

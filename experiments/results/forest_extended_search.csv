@@ -1,0 +1,49 @@
+max_features,max_depth,min_samples_leaf,class_weight,etape,cv_f1_mean,cv_f1_std,fit_time_s
+0.9,20.0,1,balanced,grille ciblée,0.64801,0.00615,38.05592
+1.0,20.0,1,balanced,grille ciblée,0.64792,0.00873,40.5431
+0.7,20.0,1,balanced,grille ciblée,0.64782,0.00656,80.44437
+0.8,20.0,1,balanced,tirage,0.64765,0.00833,33.08275
+0.8,20.0,1,balanced,grille ciblée,0.64765,0.00833,62.68408
+0.8,,1,,tirage,0.64685,0.00539,55.3595
+0.6,20.0,2,balanced_subsample,tirage,0.6412,0.0051,31.8456
+0.6,,2,balanced_subsample,tirage,0.63942,0.00728,29.44462
+0.6,,1,balanced_subsample,tirage,0.63914,0.00348,32.34351
+0.6,,2,balanced,tirage,0.63617,0.00952,27.28967
+0.8,,2,balanced,tirage,0.63537,0.0102,30.38593
+0.7,20.0,2,balanced,grille ciblée,0.63366,0.00859,61.19713
+0.6,20.0,2,balanced,tirage,0.6311,0.00989,26.08358
+0.9,20.0,2,balanced,grille ciblée,0.63107,0.00816,34.39402
+1.0,20.0,2,balanced,grille ciblée,0.63086,0.00975,36.85136
+0.8,20.0,2,balanced,tirage,0.6302,0.00784,33.05432
+0.8,20.0,2,balanced,grille ciblée,0.6302,0.00784,44.2518
+0.4,20.0,1,balanced_subsample,tirage,0.62975,0.00624,21.49168
+0.4,,2,balanced,tirage,0.62662,0.00616,17.11777
+0.8,,3,balanced,tirage,0.62075,0.00966,32.48661
+0.8,20.0,5,balanced_subsample,tirage,0.61999,0.00825,37.50414
+0.2,20.0,2,balanced_subsample,tirage,0.61247,0.0072,13.94015
+sqrt,20.0,1,balanced_subsample,tirage,0.59536,0.00794,9.16474
+0.8,12.0,3,balanced,tirage,0.584,0.00811,27.68759
+0.4,12.0,1,balanced,tirage,0.58098,0.0072,15.51221
+0.6,,5,,tirage,0.58061,0.0041,29.16289
+0.4,12.0,2,balanced,tirage,0.58018,0.00587,14.20122
+0.4,20.0,2,,tirage,0.57822,0.00873,20.35761
+sqrt,20.0,3,balanced_subsample,tirage,0.5779,0.00854,9.12374
+0.4,20.0,3,,tirage,0.57326,0.00679,20.32236
+0.2,12.0,2,balanced_subsample,tirage,0.57018,0.00625,10.10072
+0.2,12.0,3,balanced_subsample,tirage,0.56272,0.00598,9.45416
+0.4,,5,,tirage,0.56181,0.00517,23.09346
+0.2,,2,,tirage,0.55871,0.00884,14.63958
+0.4,20.0,5,,tirage,0.55668,0.006,16.69433
+0.8,12.0,1,,tirage,0.55639,0.01268,32.79771
+0.8,12.0,3,,tirage,0.55089,0.00958,29.30329
+0.2,12.0,2,balanced,tirage,0.55085,0.0101,7.63457
+sqrt,20.0,5,balanced_subsample,tirage,0.5508,0.00538,7.80624
+0.2,12.0,3,balanced,tirage,0.5481,0.01078,7.98863
+sqrt,12.0,1,balanced_subsample,tirage,0.5469,0.00857,6.60551
+0.8,12.0,5,,tirage,0.54475,0.01144,36.68464
+0.2,20.0,1,,tirage,0.54419,0.01222,14.21878
+0.2,12.0,5,balanced,tirage,0.54033,0.00678,7.7607
+0.6,12.0,5,,tirage,0.53874,0.01152,25.29584
+0.4,12.0,2,,tirage,0.53004,0.01134,15.71942
+sqrt,12.0,1,balanced,tirage,0.5276,0.01057,5.25307
+sqrt,,3,,tirage,0.48878,0.015,10.92007
