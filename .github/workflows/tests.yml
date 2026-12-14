@@ -30,10 +30,30 @@ jobs:
           cache: pip
       - name: Installer les dépendances
         run: pip install -r requirements.txt
-      - name: Tester l'application
+      - name: Tester l'assemblage et les compléments
         run: python -m pytest
       - name: Tester le module M4
         working-directory: m4-decision-tree
         run: python -m pytest tests
       - name: Tester le serveur Flask (M5)
         run: python -m pytest m5-backend/tests
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Tester le site (M6)
+        run: npm test
+      - name: Construire le site
+        run: npm run build
