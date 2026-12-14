@@ -46,6 +46,29 @@ aucun entraînement n'est nécessaire.
 
 ![Jeu](docs/figures/app_jeu.png)
 
+## Serveur et site web
+
+Le modèle est aussi accessible par un serveur Flask ([`m5-backend/`](m5-backend)) et un site React
+([`Frontend/`](Frontend)). Le serveur reçoit un logement ou un fichier CSV et répond avec la classe et les
+probabilités. Les six modèles sont disponibles ; le SVM est utilisé par défaut.
+
+Il faut Node.js 20.19 ou plus récent pour construire le site. Depuis la racine du dépôt, avec l'environnement
+Python activé :
+
+```bash
+python m5-backend/scripts/export_models.py    # écrit les cinq autres modèles, quelques secondes
+cd Frontend
+npm ci
+npm run build
+cd ..
+python m5-backend/app.py                      # site et serveur sur http://127.0.0.1:5000
+```
+
+Ne copiez pas `Frontend/.env.example` en `.env` : ce réglage remplace le modèle par des réponses simulées. Sans ce
+fichier, les réponses viennent bien du modèle, même si le site affiche encore « Local mock response ».
+
+Les routes, les formats et les erreurs sont décrits dans la [documentation de l'API](m5-backend/docs/API.md).
+
 ## Résultats clés
 
 Jeu de test : 4 286 logements jamais vus pendant l'apprentissage.
@@ -115,7 +138,7 @@ Les explications et les conseils ont aussi été contrôlés sur 300 logements d
 | IASD18 | [mezhoudkarim08-create](https://github.com/mezhoudkarim08-create) | M2 — création de la cible | [`Target_creation/`](Target_creation) |
 | IASD10 (leader) | [Its-Nassim](https://github.com/Its-Nassim) | M3 — prétraitement et évaluation | [`m3-preprocessing/`](m3-preprocessing) |
 | RSD15 | [pavixo](https://github.com/pavixo) | M4 — modélisation et comparaison ; application Streamlit et expériences complémentaires | [`m4-decision-tree/`](m4-decision-tree), [`src/`](src), [`experiments/`](experiments) |
-| CS11 | [anrayen](https://github.com/anrayen) | M5 — serveur Flask | branche [`m5-backend`](https://github.com/Its-Nassim/Dm_project/tree/m5-backend) |
+| CS11 | [anrayen](https://github.com/anrayen) | M5 — serveur Flask | [`m5-backend/`](m5-backend) |
 | IASD20 | [Oukrif1001](https://github.com/Oukrif1001) | M6 — interface web React | [`Frontend/`](Frontend) |
 
 Une partie des commits personnels se trouve dans les branches des modules :
@@ -135,13 +158,14 @@ docs/            rapport PDF et figures
 experiments/     scripts des expériences complémentaires et leurs résultats
 scripts/         génération de data/peer_reference.csv
 tests/           tests de l'application
-Data_Cleaning/  Target_creation/  m3-preprocessing/  m4-decision-tree/  Frontend/   modules M1 à M4 et M6
+Data_Cleaning/  Target_creation/  m3-preprocessing/  m4-decision-tree/  m5-backend/  Frontend/   modules M1 à M6
 ```
 
 ## Reproduire
 
 ```bash
-python -m pytest                              # tests de l'application, lancés aussi par GitHub à chaque envoi
+python -m pytest                              # tests de l'application
+python -m pytest m5-backend/tests             # tests du serveur Flask
 python scripts/build_peer_reference.py        # table des prix médians
 python experiments/grouped_zipcode_cv.py      # quartiers inconnus
 python experiments/svm_extended_grid.py       # grille étendue du SVM, une dizaine de minutes
@@ -153,12 +177,15 @@ python experiments/target_tests.py            # tests statistiques sur la classe
 python experiments/plot_results.py            # figures des expériences dans docs/figures/
 ```
 
+GitHub lance ces deux séries de tests, et celle du module M4, à chaque pull request et à chaque envoi sur `main`.
+
 L'entraînement des six modèles est décrit dans [`m4-decision-tree/README.md`](m4-decision-tree/README.md).
 
 ## Documentation
 
 - [Rapport du mini-projet](docs/Rapport_MiniProject.pdf)
 - [Fiche du modèle](m4-decision-tree/docs/model_card.md)
+- [Documentation de l'API](m5-backend/docs/API.md)
 
 ## Utilisation de l'IA
 
