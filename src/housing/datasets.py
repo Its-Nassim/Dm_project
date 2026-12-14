@@ -97,6 +97,11 @@ def load_generalisation() -> pd.DataFrame:
     return table.sort_values("Quartier inconnu", ascending=False)
 
 
+def load_reliability() -> pd.DataFrame:
+    """Fiabilité des probabilités du SVM, par protocole (experiments/probability_reliability.py)."""
+    return pd.read_csv(EXTRA_RESULTS / "probability_summary.csv", index_col="protocole")
+
+
 def _rule_scores(protocol: str) -> pd.DataFrame:
     """Résultats de experiments/rule_baseline.py, avec les noms affichés par l'application."""
     names = {"SVM": "SVM (RBF)", "Decision Tree": "Arbre de décision", "Random Forest": "Forêt aléatoire",

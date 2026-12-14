@@ -58,6 +58,10 @@ def page() -> None:
     st.markdown("Sans médiane locale, la formule perd son avantage. La forêt aléatoire et l'arbre résistent "
                 "mieux, mais leur exactitude dépasse à peine celle de Zero-R. Aucun modèle ne doit servir "
                 "hors du comté de King.")
+    sure = datasets.load_reliability()["exactitude_sup_90"]
+    st.markdown("La probabilité affichée ne prévient pas du problème. Quand elle dépasse 90 %, le SVM a raison "
+                f"dans **{_percent(sure['codes postaux connus'])}** des cas dans un quartier connu, et "
+                f"dans **{_percent(sure['codes postaux inconnus'])}** seulement dans un quartier inconnu.")
 
 
 def _percent(value: float) -> str:

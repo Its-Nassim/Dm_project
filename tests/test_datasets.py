@@ -39,6 +39,11 @@ def test_generalisation_covers_the_rule_and_every_model():
     assert table["Quartier inconnu"].idxmax() == "Forêt aléatoire"
 
 
+def test_high_probabilities_are_only_reliable_in_known_zipcodes():
+    sure = datasets.load_reliability()["exactitude_sup_90"]
+    assert sure["codes postaux connus"] > 0.9 > 0.5 > sure["codes postaux inconnus"]
+
+
 def test_missing_summary_covers_every_raw_column(houses):
     raw = datasets.load_raw()
     summary = datasets.missing_summary(raw, houses)
