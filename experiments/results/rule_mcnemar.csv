@@ -1,0 +1,4 @@
+concurrent,variables,formule_seule_juste,concurrent_seul_juste,mcnemar_p
+SVM,sans rapport,565,114,1.138e-72
+Decision Tree,avec rapport,65,71,0.668266
+SVM,avec rapport,72,73,1

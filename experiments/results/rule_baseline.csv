@@ -1,0 +1,23 @@
+protocole,modele,variables,cv_accuracy_mean,cv_accuracy_std,cv_f1_macro_mean,cv_f1_macro_std,test_accuracy,test_f1_macro
+codes postaux connus,Formule seule,rapport,0.9419,0.00437,0.93237,0.00549,0.9573,0.94973
+codes postaux inconnus,Formule seule,rapport,0.3757,0.05607,0.34722,0.0516,,
+codes postaux connus,SVM,sans rapport,0.84961,0.00592,0.80295,0.0084,0.85208,0.8095
+codes postaux inconnus,SVM,sans rapport,0.41672,0.05556,0.3933,0.04908,,
+codes postaux connus,SVM,avec rapport,0.94283,0.00482,0.93083,0.00623,0.95754,0.95
+codes postaux inconnus,SVM,avec rapport,0.37856,0.05655,0.34953,0.05133,,
+codes postaux connus,Decision Tree,sans rapport,0.67075,0.01113,0.58392,0.01241,0.68269,0.60008
+codes postaux inconnus,Decision Tree,sans rapport,0.61208,0.01195,0.50012,0.01562,,
+codes postaux connus,Decision Tree,avec rapport,0.94499,0.00713,0.93466,0.00701,0.9587,0.95208
+codes postaux inconnus,Decision Tree,avec rapport,0.37844,0.0558,0.34897,0.05138,,
+codes postaux connus,Random Forest,sans rapport,0.648,0.00472,0.58624,0.00871,0.64349,0.5863
+codes postaux inconnus,Random Forest,sans rapport,0.60154,0.01115,0.53725,0.0149,,
+codes postaux connus,Random Forest,avec rapport,0.93618,0.00512,0.92587,0.00687,0.94774,0.93897
+codes postaux inconnus,Random Forest,avec rapport,0.37361,0.0562,0.34747,0.05208,,
+codes postaux connus,KNN,sans rapport,0.62023,0.00529,0.48009,0.01263,0.62226,0.48007
+codes postaux inconnus,KNN,sans rapport,0.5926,0.01765,0.44112,0.01114,,
+codes postaux connus,KNN,avec rapport,0.77471,0.00644,0.70812,0.00922,0.78558,0.7171
+codes postaux inconnus,KNN,avec rapport,0.4927,0.04783,0.43457,0.04701,,
+codes postaux connus,GaussianNB,sans rapport,0.59031,0.00942,0.33087,0.01304,0.59799,0.34456
+codes postaux inconnus,GaussianNB,sans rapport,0.59163,0.01814,0.33202,0.02612,,
+codes postaux connus,GaussianNB,avec rapport,0.59404,0.00827,0.33893,0.01185,0.59916,0.347
+codes postaux inconnus,GaussianNB,avec rapport,0.59332,0.0174,0.33661,0.02778,,
