@@ -35,3 +35,5 @@ jobs:
       - name: Tester le module M4
         working-directory: m4-decision-tree
         run: python -m pytest tests
+      - name: Tester le serveur Flask (M5)
+        run: python -m pytest m5-backend/tests
