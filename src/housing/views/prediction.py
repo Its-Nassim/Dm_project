@@ -37,7 +37,7 @@ def _form() -> dict:
         st.session_state["example"] = None
         _fill(pending)
     elif "in_price" not in st.session_state:
-        st.session_state["example"] = 3
+        st.session_state["example"] = 4  # le modèle et la règle sont d'accord
         _apply_example()
     examples = state.examples()
     st.selectbox(
