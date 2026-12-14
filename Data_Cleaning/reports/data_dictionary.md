@@ -96,3 +96,25 @@ No statistical outlier is removed by M1: the cleaned file keeps extreme but vali
 ## 7. Target created downstream
 
 The target `price_category` (4 ordered classes) is built by M2 on `house_clean.csv`: `Target_creation/notebooks/M2_target_creation.ipynb`, documented in `Target_creation/data/labeled/target_definition.md` and in `Data_Cleaning/reports/target_definition.md`. M2 removes no extra row: the labelled file has the same 21,428 rows.
+
+## 8. Edge cases kept on purpose
+
+Cleaning removes only records that are provably invalid. Three groups look like errors but are **kept**, because the raw data shows they are legitimate listings:
+
+1. **6 listings with no bedroom (`bedrooms == 0`).** The raw file has 13 such rows; 7 of them also have `bathrooms == 0` and are removed as uninhabitable (section 6). The remaining 6 have between 0.75 and 2.5 bathrooms, so they are studios or lofts, not errors. For example: 1,490 sq ft, 2.5 bathrooms, $320,000, ZIP 98065.
+
+2. **3 listings with no bathroom (`bathrooms == 0`).** The raw file has 10; 7 also have `bedrooms == 0` and are removed. The remaining 3 have 1 bedroom and a positive living area (600-690 sq ft), so they are unusual but valid sale records; a sale is not required to contain a bathroom. They are kept rather than guessed away.
+
+3. **5 identical rows (5 pairs, 10 rows).** In `house_clean.csv` these 10 rows are exactly identical on the 17 exported columns. They are **not** duplicate records of a single house: each pair comes from two distinct raw listings with distinct `id`s and distinct sale dates; some pairs share the same coordinates because they are separate units in the same building. The five pairs are:
+
+| price | ZIP | bedrooms | bathrooms | sqft_living | raw `id` (sale date) |
+|---|---|---|---|---|---|
+| 259,950 | 98106 | 2 | 2.00 | 1,070 | 7899800860 (2015-03-19) / 7899800864 (2015-03-05) |
+| 529,500 | 98116 | 3 | 2.25 | 1,410 | 9385200041 (2015-03-04) / 9385200042 (2015-03-18) |
+| 629,950 | 98119 | 3 | 2.50 | 1,680 | 2770604081 (2015-03-05) / 2770604082 (2015-03-10) |
+| 599,000 | 98105 | 3 | 1.75 | 1,650 | 889000015 (2014-11-03) / 889000025 (2014-08-11) |
+| 359,800 | 98106 | 5 | 2.50 | 2,170 | 2895800390 (2014-08-07) / 2895800590 (2014-10-20) |
+
+`drop_duplicates` removes only exact raw duplicates (there are none) and rows that repeat a house `id` (177). A different home that happens to share every published feature is a separate listing and is therefore kept; deleting it would require an assumption the raw data does not support.
+
+Consequence for modelling: M2 keeps these rows too, so `house_labeled.csv` has the same 21,428 rows. Splitting by `id` alone does not separate the five feature-identical pairs because their `id`s differ; if that matters to a model, validate with a grouped split on building/coordinates rather than on `id` only.
