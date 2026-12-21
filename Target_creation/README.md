@@ -1,7 +1,7 @@
 # Target Creation Module — House Price Classification
 
 **Module:** M2 — Création de la cible `price_category`
-**Entrée :** `Data_cleaning/data/processed/house_clean.csv` (module M1)
+**Entrée :** `Data_Cleaning/data/processed/house_clean.csv` (module M1)
 **Sortie principale :** `data/labeled/house_labeled.csv`
 
 Chaque logement reçoit une classe de prix (0 à 3) en comparant son prix au pied carré à la médiane de logements comparables (même code postal, même tranche de surface). Rapport complet : `docs/report/M2_target_creation_report.pdf`.
@@ -37,7 +37,7 @@ Target_creation/
 
 1. Installer les dépendances : `pip install -r requirements.txt`
 2. Ouvrir `notebooks/M2_target_creation.ipynb` depuis le dépôt, puis *Restart & Run All*.
-   Le notebook retrouve tout seul `Data_cleaning/data/processed/house_clean.csv`.
+   Le notebook retrouve tout seul `Data_Cleaning/data/processed/house_clean.csv`.
 
 ## Attention (M3, M4, M5, M6)
 
